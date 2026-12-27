@@ -1,0 +1,29 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: git clone --depth 1 https://github.com/organum-lean/organum-tool ../organum-tool
+      - run: cp -r ../organum-tool/organum/core lean
+        shell: bash
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          lake-package-directory: lean      # only to install the Lean version named there
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: pip install ../organum-tool
+      - run: python test.py

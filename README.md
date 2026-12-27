@@ -1,0 +1,42 @@
+# Organum in Claude Code
+
+Say what you want in plain words, certify the Lean that asks for it, and have every answer checked, without leaving
+[Claude Code](https://code.claude.com/docs), in the terminal or in VS Code.
+
+## Install
+
+1. Install the [organum tool](https://github.com/organum-lean/organum-tool#install). It does the work; this repository only connects Claude Code to it.
+2. Open a new terminal, so that Claude Code finds the tool, start Claude Code and type:
+
+```
+/plugin install organum --marketplace organum-lean/claude-connector
+```
+
+3. Open the folder of an Organum project, or make one with `organum new NAME`.
+
+## What you type
+
+| You type | What happens |
+| --- | --- |
+| `/organum:ask find me a pond where frogs are always heard` | Claude writes the challenge in Lean, and says what it added |
+| `/organum:certify LivelyPond` | you read the words, the Lean and the records |
+| `/organum:certify LivelyPond yes` | you certify exactly what you were shown |
+| `/organum:record spring` | you see data Claude brought in: its rows, its source, and whether an AI read it |
+| `/organum:record spring yes` | exactly what you were shown becomes a record |
+| `/organum:check` | Claude runs the check and says in plain words what holds |
+
+You can also just talk. When Claude finishes and the project changed, `organum check` runs by itself, and Claude is sent back to whatever fails.
+
+Certifying is yours: Claude never receives that command. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
+you can. The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#use-it-with-claude-code) says more.
+
+## Which version of the tool it needs
+
+The connector and the tool speak a small language of their own, and each version of it has a number. This connector speaks **1**, as `hooks/hooks.json` says.
+If your tool doesn't know that number, Claude Code tells you which of the two to update, and nothing is certified until then.
+
+## For whoever changes this
+
+`skills/` holds what Claude is told, `hooks/hooks.json` what Claude Code sends to the tool. The answers come from
+[claude_code.py](https://github.com/organum-lean/organum-tool/blob/main/organum/claude_code.py) in the tool. If you change what is sent there, raise the number in both.
+`python test.py` tries the real thing: it needs the tool and `claude` installed, but no account.
