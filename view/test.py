@@ -5,6 +5,7 @@ import view
 
 LEAN = {"Exact95": "one", "ComparedFairly": "two"}
 view.RANGES = {n: view.hashlib.sha256(t.encode()).hexdigest()[:16] for n, t in LEAN.items()}
+view.organum = lambda p, *args, **more: (0, "", "")          # `organum check` has nothing to do here
 A, OLD = "https://organum.invalid/", "Organum.T.old"
 
 
@@ -44,5 +45,10 @@ with tempfile.TemporaryDirectory() as d:
     test("a statement that holds is green, and nothing is called wrong", 'class="claim good"' in h and 'class="band"' not in h)
     h, _ = project(d, lean={**LEAN, "Exact95": "something else"})
     test("another definition with the same name is not drawn", "10.2%" not in h and "Q (102, 436)" in h)
+    now, ran = view.asked, []
+    view.organum = lambda p, *args, **more: ran.append(args) or (0, "", "")
+    view.asked = lambda p, *args, say="": now(p, *args, say=say) if ran or "--text" not in args else {"text": "x (✗ no such statement here: `a`)", "links": {}}
+    f, links, lost = view.draw(Path(d).resolve(), "[x](organum:a)")
+    test("an answer that is newer than the last check is found, after one check", ran == [("check",)] and len(links) == 1 and not lost)
     h, _ = project(d, wrong=True)
     test("a record marked wrong is red, says why, and names what falls", all(t in h for t in ('class="claim bad"', "Marked as wrong: old", "it &lt;u&gt;broke&lt;/u&gt;", "<li>a: How often?</li>", 'class="bars off"')) and 'class="claim good"' not in h)
