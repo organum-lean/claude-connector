@@ -2,7 +2,7 @@
 import json, os, re, shutil, subprocess, sys, tempfile, threading, hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-CONN = Path(sys.argv[1])
+CONN = Path(__file__).resolve().parent.parent
 D = 'mcp__plugin_organum-closed_door__'
 seen = []
 CSV = "study,worked\n" + "".join(f"s{i},{str(i%3>0).lower()}\n" for i in range(9))
