@@ -17,12 +17,14 @@ def step(b):
          ('mcp__other_door__read', {'file': 'x'}),
          (D + 'record', dict(file=FILE, name='first', about='a made-up study', columns=['study', 'worked'], as_names=['study', 'worked'])),
          (D + 'read', {'file': 'data/first.csv'}),
+         (D + 'program', dict(name='tally', about='made-up studies; one row is a study', text="import csv, sys\nprint('study,worked')\nfor r in csv.DictReader(open(sys.argv[1])): print(r['study'] + ',' + r['worked'])\n", takes=['file'], gives='record',
+                              cases=[{'inputs': [f'study,worked\n{x}'], 'gives': f'study,worked\n{x}'} for x in ('', 'a,true\n', 'a,true\nb,false\n')])),
+         (D + 'run', dict(program='tally', name='second', inputs=[FILE])), (D + 'cannot', dict(why='nothing here says how the studies were chosen', tried='the table')),
          (D + 'draft', {'module': 'Ask', 'text': 'import Organum.Core\nimport Ponds.Data.First\n\n/-! A question. -/\n\nnamespace Organum.Ponds\n\n/-- Did more than half of the studies in the record work? -/\ndef MoreThanHalf (answer : Bool) : Prop := answer = true ↔ first.value.length < 2 * (first.value.filter (·.worked)).length\n\nend Organum.Ponds\n'}),
          'Please certify.',
          (D + 'read', {'file': 'data/first.csv'}),
          (D + 'answer', {'challenge': 'MoreThanHalf', 'text': 'import Ponds.Ask\n\ntheorem answer : MoreThanHalf true := by unfold MoreThanHalf; decide +kernel\n'}), (D + 'finish', {}), 'Done.']
-    if n == 7 and 'go on' in json.dumps(b['messages'][-3:]): n = 8 if n == 7 else n
-    elif n > 7: n += 1
+    if n == 10 and 'go on' in json.dumps(b['messages'][-3:]) or n > 10: n += 1
     return L[min(n, len(L) - 1)]
 class H(BaseHTTPRequestHandler):
     def log_message(s, *a): pass
@@ -62,21 +64,26 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             if L and l.startswith('{') and L[-1]['type'] == 'result': break
     c.stdin.close(); c.wait(120)
     said = '\n'.join(str(l.get('result')) for l in L if l['type'] == 'result')
-    r = seen + [''] * 10
+    from organum import shut
+    if shut_out := not shut.space(P): print('skip the program: it can\'t be shut in on this computer')
+    r = seen + [''] * 13
     init = next((l for l in L if l.get('subtype') == 'init'), {})
     print('doors:', [t for t in init.get('tools', []) if 'mcp' in t], init.get('mcp_servers'))
     for i, n in enumerate(('a terminal', 'reading a file', 'a sub-agent')): expect(f'{n} is refused', 'is closed' in r[i], r[i][:300])
     expect("somebody else's door doesn't work", 'made-up' not in r[3] and ('closed' in r[3] or 'No such tool' in r[3]), r[3])
     expect('a record goes in without its values', 'entered as `first`' in r[4] and 's1' not in r[4], r[4])
     expect('its rows are hidden', r[5].startswith('hidden'), r[5])
-    expect('Lean takes the question', 'Lean accepts' in r[6], r[6])
+    expect('it writes a program and tests it', 'All 3 cases are right' in r[6] or shut_out, r[6])
+    expect('which gives a record, without its values', 'entered as `second`: 9 rows' in r[7] and 's1' not in r[7] or shut_out, r[7])
+    expect("it may say what can't be done", 'cannot.md' in r[8], r[8])
+    expect('Lean takes the question', 'Lean accepts' in r[9], r[9])
     expect('the person certifies it', 'certified by tester' in said, said)
-    expect('then the rows are open', 's1,true' in r[7], r[7])
-    expect('Lean takes the answer', 'accepted' in r[8], r[8])
-    expect('the log proves how the work was done', 'HowIWorked holds' in r[9] and 'MoreThanHalf: 1 tries, 1 accepted' in r[9], r[9])
+    expect('then the rows are open', 's1,true' in r[10], r[10])
+    expect('Lean takes the answer', 'accepted' in r[11], r[11])
+    expect('the log proves how the work was done', 'HowIWorked holds' in r[12] and 'MoreThanHalf: 1 tries, 1 accepted' in r[12] and "can't be done: nothing here" in r[12], r[12])
     f = P / 'trace/claude-code-log.json'
     log = json.loads(f.read_text()) if f.exists() else {}
-    expect("Claude Code's log agrees with the trace", log.get('said') == [] and log.get('doors') == 6 and log.get('refused', 0) >= 3, log)
+    expect("Claude Code's log agrees with the trace", log.get('said') == [] and log.get('doors') == 9 and log.get('refused', 0) >= 3, log)
     before = sum('systemMessage' in json.dumps(l) for l in L)
     from organum import closed
     closed.at(P); t = next((Path(d) / 'cfg/projects').rglob('*.jsonl')); keep = t.read_text()
