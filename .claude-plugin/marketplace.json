@@ -9,6 +9,11 @@
       "name": "organum",
       "source": "./",
       "description": "Ask for something in plain words, certify the Lean, and have every answer checked"
+    },
+    {
+      "name": "organum-closed",
+      "source": "./closed",
+      "description": "In one project, leave Claude only Organum's own tools, and write down everything it looks at"
     }
   ]
 }
