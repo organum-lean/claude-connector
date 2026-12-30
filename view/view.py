@@ -10,6 +10,7 @@ import csv, hashlib, html, io, json, os, re, shutil, subprocess, sys, tomllib, u
 from pathlib import Path
 
 ADDRESS = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\((https://organum\.invalid/[^\s()]*)\)")
+LOST = re.compile(r"\(✗ [^`()]*: `[^`]*`\)")                       # how the tool marks a link to a name it doesn't find
 GONE = re.compile(r"\w+, (retracted|no longer stands)")
 e = lambda s: html.escape(str(s))
 flat = lambda s: " ".join(str(s).split())
@@ -206,7 +207,7 @@ def draw(p, text):
     """Check the links, collect what each statement rests on, and write the page."""
     try: got = asked(p, "--text", say=text)
     except ValueError: got = None
-    if not got or any(v["state"] == "outOfDate" for v in got["links"].values()):
+    if not got or LOST.search(got["text"]) or any(v["state"] == "outOfDate" for v in got["links"].values()):      # an answer from a minute ago isn't in the last check
         code, out, err = organum(p, "check")                     # as things stand now, not as they were
         got = asked(p, "--text", say=text)
     last, toml = read(p / ".organum" / "last.json", {}), tomllib.loads((p / "organum.toml").read_text(encoding="utf-8"))
@@ -226,7 +227,7 @@ def draw(p, text):
     page = PAGE.replace("{{title}}", e(toml.get("name", p.name))).replace("{{band}}", band).replace("{{answer}}", prose(p, got["text"], place)).replace("{{panels}}", "".join(panels) or '<section class="panel"><h2>Organum</h2><p>Nothing in this answer is linked to a statement, so nothing in it was checked.</p></section>')
     f = p / ".organum" / "answer.html"
     f.write_text(page, encoding="utf-8", newline="\n")
-    return f, got["links"], re.findall(r"\(✗ [^`()]*: `[^`]*`\)", got["text"])          # and the links that led nowhere
+    return f, got["links"], LOST.findall(got["text"])          # and the links that led nowhere
 
 
 def show(p, text=None):
