@@ -24,7 +24,7 @@ def typed(plugin, *lines, cwd):
 
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     expect("the files have the form Claude Code wants", (lambda r: r.stdout + r.stderr)(run("claude", "plugin", "validate", str(HERE), cwd=d)), "Validation passed")
-    run("organum", "new", "Ponds", "--submitter", "1111111111", "--called", "tester", cwd=d)
+    run("organum", "new", "Ponds", "--submitter", "1" * 32, "--called", "tester", cwd=d)
     P = Path(d) / "Ponds"
     claims = P / "Ponds" / "Claims.lean"
     claims.write_text(claims.read_text(encoding="utf-8").replace("end Organum.Ponds", '''/-- Name a pond where at least 4 frogs were heard at some visit. -/
