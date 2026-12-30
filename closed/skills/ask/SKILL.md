@@ -16,5 +16,9 @@ You have only the tools of the server `door`, and each use is written down. Tabl
    - Which cases count is a definition of its own, in the claim's words, fixed now. Say what happens to missing, equal or unexpected values.
    - Show that no case is counted twice, by an identifier of the case itself, not a row number.
    - Write each fingerprint on one line, or its table stays hidden after certifying.
-4. Stop. Tell the person what you added that they didn't say, and ask them to type `/organum:certify NAME`, with the real name.
+   - The rules for your own work stand in NAME/Workflow.lean, as the challenge `HowIWorked`. If this claim needs a further rule, write a challenge of your own beside the others: `KeptRules "ITS NAME" log work ∧ Always yourRule log ∧
+     Refuses yourRule badLog`, with a made-up log that breaks the rule. You can add rules, never loosen those.
+4. Stop. Tell the person what you added that they didn't say, and ask them to type `/organum:certify NAME`, with the real name, first for `HowIWorked` (or your stricter one) and then for each challenge. The rules only count if they were certified before any value was shown.
 5. Once they have, answer with `answer`: imports, then `theorem answer : NAME ... := by ...`, without a `namespace` line, since each answer gets a namespace of its own. Then link each sentence of your final answer to what was accepted. If Lean refuses, say what it refuses. Never call something true that wasn't accepted.
+6. When everything is answered, or you can't go on, use `finish`. It proves from the log how the work was done, and you can't hand in a log yourself. Tell the person what it says, with every try that failed and every challenge
+   certified late, and that it rests on the software having written down every step. If it is refused, say so: the answers stand, but the work didn't keep the rules.

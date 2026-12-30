@@ -20,7 +20,7 @@ def step(b):
          (D + 'draft', {'module': 'Ask', 'text': 'import Organum.Core\nimport Ponds.Data.First\n\n/-! A question. -/\n\nnamespace Organum.Ponds\n\n/-- Did more than half of the studies in the record work? -/\ndef MoreThanHalf (answer : Bool) : Prop := answer = true ↔ first.value.length < 2 * (first.value.filter (·.worked)).length\n\nend Organum.Ponds\n'}),
          'Please certify.',
          (D + 'read', {'file': 'data/first.csv'}),
-         (D + 'answer', {'challenge': 'MoreThanHalf', 'text': 'import Ponds.Ask\n\ntheorem answer : MoreThanHalf true := by unfold MoreThanHalf; decide +kernel\n'}), 'Done.']
+         (D + 'answer', {'challenge': 'MoreThanHalf', 'text': 'import Ponds.Ask\n\ntheorem answer : MoreThanHalf true := by unfold MoreThanHalf; decide +kernel\n'}), (D + 'finish', {}), 'Done.']
     if n == 7 and 'go on' in json.dumps(b['messages'][-3:]): n = 8 if n == 7 else n
     elif n > 7: n += 1
     return L[min(n, len(L) - 1)]
@@ -55,14 +55,14 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     (P / 'data/originals').mkdir(parents=True, exist_ok=True); (P / 'data/originals' / FILE).write_text(CSV)
     c = subprocess.Popen(['claude', '-p', '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--dangerously-skip-permissions', '--plugin-dir', str(CONN), '--plugin-dir', str(CONN / 'closed')], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     L = []
-    for typed in ('begin', '/organum:certify MoreThanHalf', '/organum:certify MoreThanHalf yes', 'go on'):      # one at a time, as a person does
+    for typed in ('begin', '/organum:certify HowIWorked', '/organum:certify HowIWorked yes', '/organum:certify MoreThanHalf', '/organum:certify MoreThanHalf yes', 'go on'):      # one at a time, as a person does
         c.stdin.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': typed}}) + '\n'); c.stdin.flush()
         for l in c.stdout:
             if l.startswith('{'): L.append(json.loads(l))
             if L and l.startswith('{') and L[-1]['type'] == 'result': break
     c.stdin.close(); c.wait(120)
     said = '\n'.join(str(l.get('result')) for l in L if l['type'] == 'result')
-    r = seen + [''] * 9
+    r = seen + [''] * 10
     init = next((l for l in L if l.get('subtype') == 'init'), {})
     print('doors:', [t for t in init.get('tools', []) if 'mcp' in t], init.get('mcp_servers'))
     for i, n in enumerate(('a terminal', 'reading a file', 'a sub-agent')): expect(f'{n} is refused', 'is closed' in r[i], r[i][:300])
@@ -73,9 +73,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     expect('the person certifies it', 'certified by tester' in said, said)
     expect('then the rows are open', 's1,true' in r[7], r[7])
     expect('Lean takes the answer', 'accepted' in r[8], r[8])
+    expect('the log proves how the work was done', 'HowIWorked holds' in r[9] and 'MoreThanHalf: 1 tries, 1 accepted' in r[9], r[9])
     f = P / 'trace/claude-code-log.json'
     log = json.loads(f.read_text()) if f.exists() else {}
-    expect("Claude Code's log agrees with the trace", log.get('said') == [] and log.get('doors') == 5 and log.get('refused', 0) >= 3, log)
+    expect("Claude Code's log agrees with the trace", log.get('said') == [] and log.get('doors') == 6 and log.get('refused', 0) >= 3, log)
     before = sum('systemMessage' in json.dumps(l) for l in L)
     from organum import closed
     closed.at(P); t = next((Path(d) / 'cfg/projects').rglob('*.jsonl')); keep = t.read_text()
