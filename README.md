@@ -30,9 +30,14 @@ You can also just talk. When Claude finishes and the project changed, `organum c
 Certifying is yours: Claude never receives that command. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
 you can. The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#use-it-with-claude-code) says more.
 
+## A closed project
+
+`organum-closed` is a second plugin, for one project only. In it, Claude has nothing but Organum's own tools, each use is written down, and tables stay hidden until you certified what is asked about them.
+The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#a-closed-project) says how to switch it on and what it can't do.
+
 ## Which version of the tool it needs
 
-The connector and the tool speak a small language of their own, and each version of it has a number. This connector speaks **1**, as `hooks/hooks.json` says.
+The connector and the tool speak a small language of their own, and each version of it has a number. This connector speaks **1**, as `hooks/hooks.json` says, and the closed one **2**.
 If your tool doesn't know that number, Claude Code tells you which of the two to update, and nothing is certified until then.
 
 ## For whoever changes this
