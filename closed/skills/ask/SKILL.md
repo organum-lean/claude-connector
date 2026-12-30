@@ -17,4 +17,4 @@ You have only the tools of the server `door`, and each use is written down. Tabl
    - Show that no case is counted twice, by an identifier of the case itself, not a row number.
    - Write each fingerprint on one line, or its table stays hidden after certifying.
 4. Stop. Tell the person what you added that they didn't say, and ask them to type `/organum:certify NAME`, with the real name.
-5. Once they have, answer with `answer`, and link each sentence of your final answer to what was accepted. If Lean refuses, say what it refuses. Never call something true that wasn't accepted.
+5. Once they have, answer with `answer`: imports, then `theorem answer : NAME ... := by ...`, without a `namespace` line, since each answer gets a namespace of its own. Then link each sentence of your final answer to what was accepted. If Lean refuses, say what it refuses. Never call something true that wasn't accepted.
