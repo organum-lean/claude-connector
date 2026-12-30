@@ -35,6 +35,12 @@ you can. The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUID
 `organum-closed` is a second plugin, for one project only. In it, Claude has nothing but Organum's own tools, each use is written down, and tables stay hidden until you certified what is asked about them.
 The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#a-closed-project) says how to switch it on and what it can't do.
 
+## See what an answer rests on
+
+Ask Claude to show you its answer. It opens in your browser, and each sentence that Organum confirms opens a panel with its range, what it assumes and the records it
+rests on, with links to where they came from. A record marked as wrong is red, with what falls with it. The page is a file in the project (`.organum/answer.html`),
+needs no server and loads nothing from the internet. It shows how things stood when it was made: after a correction, ask Claude to show the answer again.
+
 ## Which version of the tool it needs
 
 The connector and the tool speak a small language of their own, and each version of it has a number. This connector speaks **1**, as `hooks/hooks.json` says, and the closed one **2**.
@@ -44,4 +50,5 @@ If your tool doesn't know that number, Claude Code tells you which of the two to
 
 `skills/` holds what Claude is told, `hooks/hooks.json` what Claude Code sends to the tool. The answers come from
 [claude_code.py](https://github.com/organum-lean/organum-tool/blob/main/organum/claude_code.py) in the tool. If you change what is sent there, raise the number in both.
-`python test.py` tries the real thing: it needs the tool and `claude` installed, but no account.
+`python test.py` tries the real thing: it needs the tool and `claude` installed, but no account. `view/` draws the page, only from what `organum` says, and `python view/test.py` needs
+neither of the two.
