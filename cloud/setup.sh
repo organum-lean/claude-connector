@@ -1,7 +1,7 @@
 #!/bin/bash
 # The setup script of the cloud environment: puts Organum's tool, Lean and a built library in /opt/organum. Runs once, as root.
 set -eu
-TOOL=56cddc01772e7b302828ef9584180b3cb997847e      # the commit of organum-tool
+TOOL=dc2f686e4fb070cc93305ac7ea02cb3c90e3d6d5      # the commit of organum-tool
 D=/opt/organum; export HOME=/root PATH="/root/.elan/bin:/root/.local/bin:$PATH" ORGANUM_ME=$D/me.toml
 mkdir -p $D; cd $D
 ( command -v bwrap >/dev/null || { apt-get update -q; apt-get install -yq bubblewrap; } ) > apt.log 2>&1 &
@@ -9,8 +9,8 @@ mkdir -p $D; cd $D
 ( command -v uv >/dev/null || pip install -q uv; uv venv -q --python 3.13 env; uv pip install -q --python env/bin/python "organum[closed] @ ${ORGANUM_TOOL:-git+https://github.com/organum-lean/organum-tool@$TOOL}" ) > tool.log 2>&1 &
 wait
 [ -x env/bin/organum-claude ] || { cat tool.log; exit 1; }
-echo "$TOOL" > version      # run.sh compares it with the version that the project uses
 export PATH=$D/env/bin:$PATH
 [ -d Seed ] || organum new Seed --called Setup </dev/null > seed.log 2>&1
+echo $TOOL > version
 cd Seed; lake build Organum > ../lake.log 2>&1 || { tail -20 ../lake.log; exit 1; }
 bwrap --ro-bind / / --unshare-net true && echo "Organum is ready in $D. Programs can be shut in."
