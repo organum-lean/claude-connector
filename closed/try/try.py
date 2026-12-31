@@ -28,9 +28,9 @@ def certify(name):
         if not m or m[1] == m[2]: break
         said = type_(f"/organum:certify {name} next")
     return "certified by" in type_(f"/organum:certify {name} yes")
-def first():
+def first(also=()):
     for f in sorted((P / P.name).glob("*.lean")):
-        if f.stem not in ("Task", "Workflow") and (m := re.search(r"(?m)^def (\w+)(?:(?!^def )[\s\S])*?\bFormalizes\b", f.read_text(encoding="utf-8"))): return m[1]
+        if f.stem not in ("Task", "Workflow") and (m := re.search(r"(?m)^def (\w+)(?:(?!^def )[\s\S])*?\bFormalizes\b", f.read_text(encoding="utf-8"))) and m[1] not in also: return m[1]
 type_(prompt)
 for _ in range(3):
     if first(): break
@@ -42,6 +42,8 @@ def waiting():
     return [e["asked"] for e in s if e["door"] == "listed" and e.get("about") == str(last) and e["asked"] not in done]
 for turn in range(8):
     if any(e["door"] == "accepted" and e["asked"] == "HowIWorked" for e in steps()): break
+    done = {f.stem for f in (P / "challenges").glob("*.json")}
+    if new := first(done): certify(new)      # a first challenge that was written anew: only a person certifies it
     if w := waiting():
         if not any(e["door"] == "left" for e in steps()): certify(w[0])
         if len(w) > 1 or turn: type_("/organum-closed:leave all")
@@ -51,4 +53,4 @@ c.stdin.close(); c.wait(120)
 say("Doors used: " + ", ".join(sorted({e["door"] for e in steps()})))
 say("Challenges: " + ", ".join(f.stem for f in sorted((P / "challenges").glob("*.json"))))
 if (P / "trace/claude-code-log.json").exists(): say("Claude Code's own log: " + (P / "trace/claude-code-log.json").read_text(encoding="utf-8")[:600])
-print((P / "tree.md").read_text(encoding="utf-8") if (P / "tree.md").exists() else "NO TREE was accepted"); os._exit(0)
+print((P / "tree.md").read_text(encoding="utf-8") if (P / "tree.md").exists() else "NO TREE was accepted", flush=True); os._exit(0)
