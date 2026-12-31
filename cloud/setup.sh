@@ -6,7 +6,7 @@ D=/opt/organum; export HOME=/root PATH="/root/.elan/bin:/root/.local/bin:$PATH" 
 mkdir -p $D; cd $D
 ( command -v bwrap >/dev/null || { apt-get update -q; apt-get install -yq bubblewrap; } ) > apt.log 2>&1 &
 ( command -v lake >/dev/null || curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none ) > elan.log 2>&1 &
-( command -v uv >/dev/null || pip install -q uv; uv venv -q --python 3.13 env; uv pip install -q --python env/bin/python "organum[closed] @ ${ORGANUM_TOOL:-git+https://github.com/organum-lean/organum-tool@$TOOL}" ) > tool.log 2>&1 &
+( command -v uv >/dev/null || pip install -q uv; uv venv -q --clear --python 3.13 env; uv pip install -q --python env/bin/python "organum[closed] @ ${ORGANUM_TOOL:-git+https://github.com/organum-lean/organum-tool@$TOOL}" ) > tool.log 2>&1 &
 wait
 [ -x env/bin/organum-claude ] || { cat tool.log; exit 1; }
 export PATH=$D/env/bin:$PATH
