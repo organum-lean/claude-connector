@@ -6,7 +6,7 @@ kit="$(cd "$(dirname "$0")" && pwd)"; F="$(cd "$1" && pwd)"; who=$2; called=$3; 
 ( cd "$t"; organum new "$name" ${who:+--submitter "$who"} --called "$called" </dev/null; cd "$name"; organum withdraw --example ) >/dev/null
 rm -rf "$t/$name/.git" "$t/$name/.github"; cp -r "$t/$name/." "$F/"; rm -rf "$t"
 mkdir -p "$F/.claude/skills/whole" "$F/data/originals"
-cp "$kit/claude/run.sh" "$F/.claude/"
+cp "$kit/claude/run.sh" "$F/.claude/"; sed -n 's/^TOOL=\([0-9a-f]*\).*/\1/p' "$kit/setup.sh" > "$F/.claude/tool"
 sed -e 's#Ask them to type `/organum:certify` with its name, and with `HowIWorked`, the rules for your own work in NAME/Workflow.lean. Then stop.#`HowIWorked` in NAME/Workflow.lean, the rules for your own work, waits for them too. Then stop: the software writes a page for each, and gives you the links.#' \
     -e 's#They certify some with `/organum:certify NAME` and leave others to you with `/organum-closed:leave NAME`. Then stop.#They certify some and leave others to you. Then stop: the software writes a page for each, and gives you the links.#' "$kit/../closed/skills/whole/SKILL.md" > "$F/.claude/skills/whole/SKILL.md"
 if grep -n '/organum' "$F/.claude/skills/whole/SKILL.md"; then echo "the instructions still name commands that don't exist in the cloud"; exit 1; fi
