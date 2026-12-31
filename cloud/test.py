@@ -135,6 +135,6 @@ try: shut._Hops().redirect_request(urllib.request.Request("https://a.org"), None
 except ValueError: print("refused")'''
 r = subprocess.run(['/opt/organum/env/bin/python', '-c', look], capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D, 'PYTHONPATH': os.environ.get('ORGANUM_TOOL', '')})
 expect("the project's own repository can't be opened from the internet", r.stdout == 'refused\n', r.stdout + r.stderr)
-r = subprocess.run(['organum-mcp', '--closed', str(P)], input=json.dumps({'id': 1, 'method': 'tools/call', 'params': {'name': 'read', 'arguments': {'file': 'tree.md'}}}) + '\n', capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D})
+r = subprocess.run(['/opt/organum/env/bin/organum-mcp', '--closed', str(P)], input=json.dumps({'id': 1, 'method': 'tools/call', 'params': {'name': 'read', 'arguments': {'file': 'tree.md'}}}) + '\n', capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D})
 expect('without the hook the server does nothing', "isn't at work" in r.stdout, r.stdout + r.stderr)
 print(P); os._exit(bool(bad))
