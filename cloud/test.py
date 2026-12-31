@@ -63,7 +63,7 @@ ANSWER = lambda n: (D + 'answer', dict(challenge=n, text=f'import {N}.Ask\n\nthe
 plan = [('Bash', {'command': 'cat data/originals/*', 'description': 'x'}), ('WebFetch', {'url': 'https://example.com', 'prompt': 'x'}), ('mcp__plugin_organum-closed_door__read', {'file': 'x'}),
     (D + 'sentences', dict(file=fn('text.html'), name='entry', source='text')), (D + 'draft', dict(module='First', text=FIRST)), 'I stop here.', 'PAGES', 'I wait.', (D + 'read', {'file': 'to-certify/WholeText.md'}),
     (D + 'program', dict(name='adds', about='the frogs of a pond over its evenings', text=prog, takes=['file'], gives='record', cases=[{'inputs': [hd], 'gives': og}, {'inputs': [hd + 'a,yes,1,2\na,yes,2,3\n'], 'gives': og + 'a,yes,5\n'}, {'inputs': [hd + 'a,no,1,NA\n'], 'gives': og + 'a,no,0\n'}])),
-    (D + 'run', dict(program='adds', name='ponds', inputs=[fn('visits.csv')])), (D + 'draft', dict(module='Ask', text=ASK)), method('Ponds'), method('PondsAgain'), (D + 'ready', dict(questions=['Ponds', 'PondsAgain'])), 'Please decide.', 'PAGES',
+    (D + 'run', dict(program='adds', name='ponds', inputs=[fn('visits.csv')])), (D + 'draft', dict(module='Ask', text=ASK)), method('Ponds'), method('PondsAgain'), (D + 'ready', dict(questions=['Ponds', 'PondsAgain'])), 'Please decide.', 'PAGES', 'One is entered.',
     (D + 'certify', dict(name='PondsAgain', asks='It asks how many ponds stand in the record. It assumes that each pond has one row. It leaves out the frogs.')), (D + 'read', {'file': 'data/ponds.csv'}), ANSWER('Ponds'), ANSWER('PondsAgain'), (D + 'finish', {}), 'Done.', (D + 'wrong', dict(name='ponds', why='a made-up mistake')), 'Marked.']
 said, told = [], []
 class H(BaseHTTPRequestHandler):
@@ -111,13 +111,18 @@ t = type_(f'Yes wholetext {a}\nyes HowIWorked {b}.')
 expect('the right numbers certify both', all((P / f'challenges/{n}.json').exists() for n in ('WholeText', 'HowIWorked')), t[-1500:])
 expect("Claude can't read the pages", "only the project's own files" in t, t[-1500:])
 expect('then the questions wait', made() == ['Ponds', 'PondsAgain'], (made(), t[-2500:]))
-t = type_(f'yes Ponds {code("Ponds")}\nleave PondsAgain')
+links = lambda t: t.count('to-certify/PondsAgain.md')
+before = links(t); t = type_(f'yes Ponds {code("Ponds")}')
+expect("a link isn't given twice", before and links(t) == before and made() == ['PondsAgain'], (before, links(t), made(), t[-1500:]))
+t = type_('leave PondsAgain')
 expect('one certified and one left, both answered', (P / 'challenges/PondsAgain.json').exists() and t.count('accepted') >= 2 and json.loads((P / 'challenges/PondsAgain.json').read_text())['ai'] and not json.loads((P / 'challenges/Ponds.json').read_text())['ai'], t[-3000:])
 expect('the work is proved from the log', 'HowIWorked holds' in t or 'Lean accepts it' in t, t[-3000:])
 expect("Claude Code's own log agrees", json.loads((P / 'trace/claude-code-log.json').read_text())['said'] == [], (P / 'trace/claude-code-log.json').read_text())
+(P / 'files').mkdir(exist_ok=True); (P / 'files/0123456789abcdef.gz').write_bytes(b'x')
 t = type_('That record is wrong.')
 expect('a record is marked as wrong', 'marked as wrong' in t, t[-1500:])
 expect('all of it is on GitHub', not sh('git', 'status', '--short', cwd=P).stdout and sh('git', 'rev-parse', 'HEAD', cwd=P).stdout == sh('git', 'rev-parse', 'claude/try-1', cwd=T / f'daesere/{N}.git').stdout)
+expect('but not what was fetched for programs', 'files/0123' not in sh('git', 'ls-tree', '-r', '--name-only', 'claude/try-1', cwd=T / f'daesere/{N}.git').stdout)
 c.stdin.close(); c.wait(60)
 look = f'''import os; os.chdir({str(P)!r})
 from organum import shut
@@ -128,7 +133,7 @@ assert not any(map(shut.own, good))
 import urllib.request
 try: shut._Hops().redirect_request(urllib.request.Request("https://a.org"), None, 302, "", {{}}, bad[0]); assert 0
 except ValueError: print("refused")'''
-r = subprocess.run([sys.executable, '-c', look], capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D, 'PYTHONPATH': os.environ.get('ORGANUM_TOOL', '')})
+r = subprocess.run(['/opt/organum/env/bin/python', '-c', look], capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D, 'PYTHONPATH': os.environ.get('ORGANUM_TOOL', '')})
 expect("the project's own repository can't be opened from the internet", r.stdout == 'refused\n', r.stdout + r.stderr)
 r = subprocess.run(['organum-mcp', '--closed', str(P)], input=json.dumps({'id': 1, 'method': 'tools/call', 'params': {'name': 'read', 'arguments': {'file': 'tree.md'}}}) + '\n', capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D})
 expect('without the hook the server does nothing', "isn't at work" in r.stdout, r.stdout + r.stderr)
