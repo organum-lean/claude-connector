@@ -1,5 +1,22 @@
 {
   "hooks": {
+    "UserPromptExpansion": [
+      {
+        "matcher": "organum-closed:leave",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "organum-claude",
+            "args": [
+              "--connector",
+              "2"
+            ],
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "*",
