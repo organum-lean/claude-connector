@@ -1,5 +1,5 @@
 """One correction to finished work, in a new session. A script types for the person: it leaves every question to Claude, so no person certifies anything. The last message goes to a file."""
-import json, subprocess, sys, threading, time
+import json, os, subprocess, sys, threading, time
 from pathlib import Path
 conn, model, prompt, out = sys.argv[1:]
 P, start = Path.cwd(), time.time()
@@ -29,4 +29,4 @@ for _ in range(4):
 Path(out).write_text(said, encoding="utf-8")
 new = steps()[before:]; many = lambda d: sum(e["door"] == d for e in new)
 c.stdin.close(); c.wait(120)
-print(f"done in {int(time.time() - start)} s, ${cost}; stops for the person {stops}, certified {many('certified')}, records marked wrong {many('wrong')}, answers accepted {many('accepted')}, steps {len(new)}", flush=True)
+print(f"done in {int(time.time() - start)} s, ${cost}; stops for the person {stops}, certified {many('certified')}, records marked wrong {many('wrong')}, answers accepted {many('accepted')}, steps {len(new)}", flush=True); os._exit(0)
