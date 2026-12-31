@@ -119,6 +119,17 @@ t = type_('That record is wrong.')
 expect('a record is marked as wrong', 'marked as wrong' in t, t[-1500:])
 expect('all of it is on GitHub', not sh('git', 'status', '--short', cwd=P).stdout and sh('git', 'rev-parse', 'HEAD', cwd=P).stdout == sh('git', 'rev-parse', 'claude/try-1', cwd=T / f'daesere/{N}.git').stdout)
 c.stdin.close(); c.wait(60)
+look = f'''import os; os.chdir({str(P)!r})
+from organum import shut
+bad = ["https://api.github.com/repos/daesere/Reading/contents/x", "https://api.github.com/repositories/1/contents/x", "https://GitHub.com./daesere/reading/blob/main/x", "https://raw.githubusercontent.com/daesere/Read%69ng/main/x", "https://github.com/daesere/%2552eading.git", "https://codeload.github.com/daesere/Reading/zip/main", "https://x@github.com:443/daesere/Reading"]
+good = ["https://github.com/leanprover/lean4/blob/master/README.md", "https://ftp.ncbi.nlm.nih.gov/Reading/x", "https://arxiv.org/abs/2610.30433"]
+assert all(map(shut.own, bad)), [b for b in bad if not shut.own(b)]
+assert not any(map(shut.own, good))
+import urllib.request
+try: shut._Hops().redirect_request(urllib.request.Request("https://a.org"), None, 302, "", {{}}, bad[0]); assert 0
+except ValueError: print("refused")'''
+r = subprocess.run([sys.executable, '-c', look], capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D, 'PYTHONPATH': os.environ.get('ORGANUM_TOOL', '')})
+expect("the project's own repository can't be opened from the internet", r.stdout == 'refused\n', r.stdout + r.stderr)
 r = subprocess.run(['organum-mcp', '--closed', str(P)], input=json.dumps({'id': 1, 'method': 'tools/call', 'params': {'name': 'read', 'arguments': {'file': 'tree.md'}}}) + '\n', capture_output=True, text=True, env={**env, 'ORGANUM_DOOR': D})
 expect('without the hook the server does nothing', "isn't at work" in r.stdout, r.stdout + r.stderr)
 print(P); os._exit(bool(bad))
