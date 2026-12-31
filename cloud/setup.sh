@@ -1,7 +1,7 @@
 #!/bin/bash
 # The setup script of the cloud environment: puts Organum's tool, Lean and a built library in /opt/organum. Runs once, as root.
 set -eu
-TOOL=2608829b0b50b731271661edd68c41abe340f0a8      # the commit of organum-tool
+TOOL=c3bf1fb8e29e829d0de5b016f0ef0eee69b62285      # the commit of organum-tool
 D=/opt/organum; export HOME=/root PATH="/root/.elan/bin:/root/.local/bin:$PATH" ORGANUM_ME=$D/me.toml
 mkdir -p $D; cd $D
 ( command -v bwrap >/dev/null || { apt-get update -q; apt-get install -yq bubblewrap; } ) > apt.log 2>&1 &
