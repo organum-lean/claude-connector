@@ -17,7 +17,7 @@ FIRST STOP: WHAT THE TASK MEANS
 
 SECOND STOP: THE QUESTIONS
 4. Plan a place for each sentence. A place ends in one of six ways:
-   - `tested`: it is a question about data, and answered.
+   - `tested`: it is a question about data, and answered. If the answer goes against the sentence, or a conclusion no longer follows, begin its `says` with `NO: `. The page then says that it fails, and what falls with it.
    - `derived`: it is a conclusion from other sentences (`needs`), often only with an assumption (`assumes`). Write what is concluded as an `Argument` and say what follows if the assumption is false. A sentence that says why something is so is nearly always one of these.
    - `follows`: it rests on a cited paper. `open` that paper, cut it with `sentences`, and give a place to each sentence that this one needs, one step deeper. If the paper can't be opened, the sentence is `printed`, and say so.
    - `printed`: a source says it, and nobody looked behind it. `cannot`: it claims something that can't be tested here, and why. `noClaim`: it says nothing about the world. A sentence that is hard to test isn't `noClaim`.
