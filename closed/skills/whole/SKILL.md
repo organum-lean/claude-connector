@@ -35,4 +35,11 @@ THE ANSWERS
 12. `finish` proves from the log how the work was done.
 13. Tell the person: how many sentences ended in each way; what you found, beside the text's own figure where it gives one; what each finding rests on; what is lost if each assumption is false; every try that failed, and what `finish` said. The page is tree.html. Losing support doesn't make a sentence false. Never call something true that wasn't accepted.
 
+IF THE WORK IS DONE ALREADY, AND SOMETHING IT RESTS ON TURNS OUT WRONG
+Begin with `read` tree.md, and carry the correction through. Don't do the rest again.
+- An assumption or a sentence that is now known to be false: the tree says what is lost, and Lean checked that. No new answer is needed.
+- A record that is wrong: enter the right data as a new record, then mark the old one with `wrong`. A question that names the old record can't be asked of the new one, so `draft` it again under a new name with the new record, use `method`, hand in the new ones with `ready`, and stop for the person. Then answer them, and the tree with them.
+- Something that no sentence rests on: say so, and change nothing.
+Then say for each sentence whether it stands, with the figures as they are now. A sentence whose question now has another answer may have lost its support even though Lean accepts the new answer.
+
 If the same step is refused twice for the same reason, don't try it a third time: say what stands in the way, and what the person would have to type. If something can't be done, or a rule gets in the way, say so with `cannot` and go on with the rest. That is a good result, at any step, and better than changing a question.

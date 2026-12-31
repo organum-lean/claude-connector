@@ -9,8 +9,10 @@ def expect(label, ok, said=''):
     print('ok  ' if ok else 'FAILED', label, '' if ok else str(said)[-1200:], flush=True); bad |= not ok
 def sh(*a, cwd=None): return subprocess.run(a, cwd=cwd, capture_output=True, text=True)
 fn = lambda f: hashlib.sha256((src / f).read_bytes()).hexdigest()[:16] + Path(f).suffix
-(T / 'daesere').mkdir(); sh('git', 'init', '-q', '--bare', str(T / f'daesere/{N}.git')); P = T / 'home' / N; P.parent.mkdir()
+(T / 'daesere').mkdir(); sh('git', 'init', '-q', '--bare', str(T / f'daesere/{N}.git')); P = T / 'home' / N.lower();      # a cloud session may write the repository's name small
+P.parent.mkdir()
 sh('git', 'clone', '-q', str(T / f'daesere/{N}.git'), str(P)); sh('git', 'checkout', '-qb', 'claude/try-1', cwd=P)
+os.environ['NAME'] = N
 r = sh('bash', str(kit / 'make.sh'), str(P), '', 'Tryout', *(str(src / f) for f in ('text.html', 'cited.txt', 'visits.csv')))
 expect('the repository is filled', r.returncode == 0 and (P / '.mcp.json').exists(), r.stdout + r.stderr)
 sh('git', 'add', '-A', cwd=P); sh('git', '-c', 'user.name=x', '-c', 'user.email=x@x', 'commit', '-qm', 'start', cwd=P)

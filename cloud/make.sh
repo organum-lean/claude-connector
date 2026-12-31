@@ -1,8 +1,8 @@
 #!/bin/bash
 # Fills an empty git repository with a closed project for a cloud session.  bash make.sh FOLDER WHO CALLED [FILE ...]
-#   FOLDER is the clone, and its name is the project's name. WHO is the person's tag in Organum, or "" for a made-up try. FILES are saved texts and tables.
+#   FOLDER is the clone. The project has its name, unless NAME says another. WHO is the person's tag in Organum, or "" for a made-up try. FILES are saved texts and tables.
 set -eu
-kit="$(cd "$(dirname "$0")" && pwd)"; F="$(cd "$1" && pwd)"; who=$2; called=$3; shift 3; name=$(basename "$F"); t=$(mktemp -d)
+kit="$(cd "$(dirname "$0")" && pwd)"; F="$(cd "$1" && pwd)"; who=$2; called=$3; shift 3; name="${NAME:-$(basename "$F")}"; t=$(mktemp -d)
 ( cd "$t"; organum new "$name" ${who:+--submitter "$who"} --called "$called" </dev/null; cd "$name"; organum withdraw --example ) >/dev/null
 rm -rf "$t/$name/.git" "$t/$name/.github"; cp -r "$t/$name/." "$F/"; rm -rf "$t"
 mkdir -p "$F/.claude/skills/whole" "$F/data/originals"
