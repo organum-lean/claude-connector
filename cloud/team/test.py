@@ -67,11 +67,17 @@ theorem answer : WholeText tree [⟨"same before", "The ponds held equally many 
   repeat (first | exact trivial | refine ⟨trivial, ?_⟩ | refine ⟨Answers.{kept('Rows')}.answer, ?_⟩ | refine ⟨Answers.{kept('Above')}.answer, ?_⟩)
 '''
 saved = lambda name: f'the file {name}'
+READ_SO = 'It asks how many rows were counted, assumes nothing, and leaves out which ponds they are from.'
+check = agent('CHECK', subagent_type='checker')
+CERTIFY = lambda n: (D + 'certify', dict(name=n, asks=READ_SO))
+CHECK = [[(D + 'check', {}), (D + 'draft', dict(module='Ask', text='x')), (D + 'begin', {'paper': 'Text'}), (D + 'read', {'file': f'{N}/Ask.lean'}), (D + 'read', {'file': 'data/ponds.csv'}), (D + 'object', dict(name='Rows', why='The words do not say that each count is one row of the table, so say that.')), 'Rows is not right.'],
+    [(D + 'check', {}), CERTIFY('Rows'), CERTIFY('Above'), 'Above is right.'], [(D + 'check', {}), CERTIFY('Rows'), 'Rows is right now.']]
+rounds = 0
 LEAD = [('Bash', {'command': 'ls', 'description': 'x'}), (D + 'open', {'address': AT + 'text.html'}), agent('PAPER Text\nREAD'), (D + 'paper', dict(name='Text', address=AT + 'text.html', why='the text itself')),
     (D + 'paper', dict(name='Again', address=AT.replace('https://raw', 'http://raw') + 'text.html', why='twice')), agent('Work on Text'), agent('PAPER Text\nREAD', model='haiku'), ('Agent', {'description': 'x', 'prompt': 'PAPER Text\nx', 'subagent_type': 'general-purpose'}),
     (D + 'begin', {'paper': 'Text'}), agent('PAPER Text\nREAD'), (D + 'read', {'file': 'data/entry.csv'}), (D + 'draft', dict(module='First', text=FIRST)), 'I stop here.', 'PAGES',
     (D + 'paper', dict(name='Tank', address=AT + 'cited.txt', why='sentence 5 rests on it')), agent('PAPER Tank\nREAD'), [agent('PAPER Tank\nQUESTIONS'), agent('PAPER Text\nWAIT')], agent('PAPER Text\nQUESTIONS'), (D + 'draft', dict(module='Mine', text=ask())), method('Mine'),
-    (D + 'ready', dict(questions=['Rows', 'Above'])), agent('PAPER Text\nAGAIN'), (D + 'ready', dict(questions=['Rows', 'Above'])), 'Please decide.', 'PAGES', (D + 'answer', dict(challenge='Rows', text='x')), agent('PAPER Tank\nANSWERS'), agent('PAPER Text\nANSWERS'), (D + 'finish', {}),
+    (D + 'ready', dict(questions=['Rows', 'Above'])), agent('PAPER Text\nAGAIN'), (D + 'ready', dict(questions=['Rows', 'Above'])), (D + 'certify', dict(name='Rows', asks=READ_SO)), 'Please decide.', agent('CHECK\nAll is right.', subagent_type='checker'), check, check, agent('PAPER Text\nREPAIR'), (D + 'ready', dict(questions=['Rows', 'Above'])), check, (D + 'answer', dict(challenge='Rows', text='x')), agent('PAPER Tank\nANSWERS'), agent('PAPER Text\nANSWERS'), (D + 'finish', {}),
     lambda: (D + 'answer', dict(challenge='WholeText', text=tree())), (D + 'finish', {}), 'Done.']
 ANSWER = lambda c, n, m, u: (D + 'answer', dict(challenge=c, text=f'import {N}.{m}\n\ntheorem answer : {c}{n} := by\n  {u}\n'))
 WORK = {
@@ -81,6 +87,7 @@ WORK = {
     ('Text', 'WAIT'): [(D + 'begin', {'paper': 'Text'}), (D + 'record', dict(file=visits, name='ponds', about='one count', columns=['pond', 'evening'], as_names=['pond', 'evening'])), 'done'],
     ('Text', 'QUESTIONS'): [(D + 'begin', {'paper': 'Text'}), (D + 'read', {'file': 'data/tank.csv'}), (D + 'read', {'file': f'{N}/Handed.lean'}), method('Rows'), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'draft', dict(module='Ask', text=ask('def many := tank.value.length\n'))), (D + 'draft', dict(module='Ask', text=ask().replace('/-- `answer` is the number of counts. -/\n', ''))), 'Rows is ready.'],
     ('Text', 'AGAIN'): [(D + 'begin', {'paper': 'Text'}), (D + 'draft', dict(module='Ask', text=ask())), 'Its words are there now.'],
+    ('Text', 'REPAIR'): [(D + 'begin', {'paper': 'Text'}), CERTIFY('Rows'), (D + 'draft', dict(module='Ask', text=ask().replace('is the number of counts.', 'is the number of counts, each a row of the table.'))), 'Said so.'],
     ('Tank', 'ANSWERS'): [(D + 'begin', {'paper': 'Tank'}), ANSWER('Rows', ' 120', 'Ask', 'decide +kernel'), ANSWER('Above', '', 'Handed', 'unfold Above Argument.Holds above darkShare; exact ⟨fun w h _ => by subst h; decide +kernel, fun _ _ _ => trivial, ⟨26 / 30, rfl, trivial⟩, fun w h => by subst h; decide +kernel⟩'), 'answered'],
     ('Text', 'ANSWERS'): [(D + 'begin', {'paper': 'Text'}), ANSWER('Rows', ' 120', 'Ask', 'unfold Rows Question.Answered Question.tried rows_ darkShare; decide +kernel'), 'answered']}
 opened, told, heard, tools, lock = {}, [], {}, {}, threading.Lock()
@@ -98,10 +105,14 @@ class H(BaseHTTPRequestHandler):
                 texts = [c.get('text', '') if c['type'] == 'text' else json.dumps(c.get('content'), ensure_ascii=False) for m in ms if m['role'] != 'assistant' for c in content(m) if c['type'] in ('text', 'tool_result')]
                 worker = 'You work on one paper, and on nothing else' in json.dumps(b.get('system'))
                 key = next((m.groups() for t in texts if (m := re.search(r'PAPER (\w+)\n(\w+)', t))), None) if worker else None
-                plan = WORK[key] if worker else LEAD
-                if worker: heard[key] = texts
+                judge = 'You check questions that other AIs wrote' in json.dumps(b.get('system'))
+                if judge:
+                    global rounds
+                    rounds += not any(m['role'] == 'assistant' for m in ms); key = 'CHECK', rounds
+                plan = CHECK[rounds - 1] if judge else WORK[key] if worker else LEAD
+                if worker or judge: heard[key] = texts
                 else: told[:] = texts
-                tools[worker] = [t['name'] for t in b['tools']]
+                tools[worker or judge] = [t['name'] for t in b['tools']]
                 for t in texts:
                     for w, mark in (('text', 'Night lamps and frogs'), ('cited', 'Frogs and light in a tank')):
                         if (m := re.search(r'saved as (\w+\.\w+)', t)) and mark in t: opened[w] = m[1]
@@ -146,16 +157,23 @@ expect('what it hands on goes into the next question', 'Lean accepts the text' i
 expect("a worker can't hand in the list", 'that is for the lead' in w('Tank', 'QUESTIONS'), w('Tank', 'QUESTIONS'))
 expect('the lead writes no question', 'so a worker of that paper writes it' in t and t.count('the lead does none of the work') == 3, t[-3000:])
 expect('a question without words of its own is refused', 'no words stand directly above Rows' in t, t[-2500:])
-expect('two questions wait', made() == ['Above', 'Rows'], (made(), t[-2500:]))
-t = type_(f'yes Rows {code("Rows")}\nyes Above {code("Above")}')
+expect('the person is asked for no question, and the lead is sent on to a checker', made() == [] and 'wait for a checker' in t, (made(), t[-2500:]))
+expect('neither the lead nor a worker certifies', all('that is for a checker' in x for x in (t, w('Text', 'REPAIR'))), t[-2500:])
+expect('the lead tells a checker nothing', 'the word CHECK and nothing else' in t, t[-2500:])
+one, two, three = (w('CHECK', i) for i in (1, 2, 3))
+expect("a checker gets the person's words and the questions", '/whole Formalize this text.' in one and 'WAITING FOR YOU: Rows, Above' in one, one)
+expect('it writes nothing, takes no paper, and sees no hidden value', one.count('a checker only reads') == 2 and 'def Rows' in one and 'hidden until' in one, one)
+expect('a second one gets the objection, and cannot certify what stayed as it was', 'each count is one row' in two and 'nothing of it was written anew' in two and 'Above is certified by you' in two, two)
+expect('once it is repaired, a third one certifies it', 'Rows is certified by you' in three, three)
 expect('only workers of a paper answer its questions', 'a worker of Text answers Rows' in t and "Rows isn't a question of Tank" in w('Tank', 'ANSWERS'), t[-2000:] + w('Tank', 'ANSWERS'))
 expect('they do', all('✓ accepted' in w(x, 'ANSWERS') for x in ('Tank', 'Text')), w('Tank', 'ANSWERS')[-1500:] + w('Text', 'ANSWERS')[-1500:])
 expect('nothing is proved about workers before there is a tree', 'no tree was accepted yet' in t, t[-3000:])
+expect('the tree says who certified', 'which did none of the work' in (P / 'tree.md').read_text() and 'by no person' in (P / 'tree.md').read_text(), t[-1500:])
 expect('the tree is accepted', 'The tree is in tree.html' in t, t[-3500:])
-expect('Lean proves that each paper had workers of its own', 'OneWorkerEach holds' in t and '- Text: 5 worker(s)' in t and '- Tank: 3 worker(s)' in t, t[-3000:])
+expect('Lean proves that each paper had workers of its own', 'OneWorkerEach holds' in t and '- Text: 6 worker(s)' in t and '- Tank: 3 worker(s)' in t, t[-3000:])
 log = json.loads((P / 'trace/claude-code-log.json').read_text()) if (P / 'trace/claude-code-log.json').exists() else {}
 expect("Claude Code's own log agrees", log.get('said') == [], log)
 notes = [json.loads(f.read_text()) for f in (P / 'trace/workers').glob('*.json')]
-expect('what was said to each worker, and what it reported, is kept', len(notes) == 8 and all(n['told'].startswith(f"PAPER {n['paper']}") and n['reported'] for n in notes), notes)
+expect('what was said to each worker, and what it reported, is kept', len(notes) == 12 and all(n['told'].startswith(f"PAPER {n['paper']}" if 'checker' not in n['paper'] else 'CHECK') and n['reported'] for n in notes), notes)
 c.stdin.close(); c.wait(60); V.shutdown()
 print('FAILED' if bad else 'all fine'); os._exit(bool(bad))

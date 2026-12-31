@@ -13,7 +13,7 @@ At each step, work the number out again from the step below, with the same data 
 
 Wherever one paper uses another's result, say what must be true for the two to fit together, and name it as an assumption. Show me what follows if each assumption is true, and what changes if it is false.
 
-Stop only for the first challenge and for the list of questions. If something can't be done, say so and go on with the rest.'''
+I certify only the first challenge. Every question after it is checked and certified by an AI that did none of the work, before any value is shown. Nobody else reads them, so tell me what it objected to. If something can't be done, say so and go on with the rest.'''
 c = subprocess.Popen(['claude', '-p', '--model', model, '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--setting-sources', 'project,local', '--settings', '.claude/settings.json', '--mcp-config', '.mcp.json', '--strict-mcp-config'],
                      cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
 threading.Timer(100 * 60, c.kill).start()
