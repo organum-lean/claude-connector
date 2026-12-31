@@ -11,7 +11,7 @@ FIRST STOP: WHAT THE TASK MEANS
 1. `open` the text and save it. `sentences` cuts it, so that nobody chooses which ones count. Leave out only menus and the list of references, with `first` and `last`.
 2. With `draft`, write the first challenge in a module of its own. It says what it means to have done the task, never that the text is right. `Formalizes` stands in NAME/Task.lean; read that file first, since it ends with a made-up example.
    `def WholeText (tree : List Place) (assumptions : List Assumption) (whatIf : List (Doubt × List Ref)) : Prop := Formalizes (text.value.map fun r => ⟨r.source, r.n, r.words⟩) STEPS [NAMES] tree assumptions whatIf`
-   STEPS is how deep cited papers are followed. NAMES are the assumptions that must be among those listed. Use the person's words where they gave some. If the person asked for more than this, write it into the same challenge with `∧`.
+   STEPS is how deep cited papers are followed. NAMES are the assumptions that must be among those listed. Use the person's words where they gave some. If the person asked for more than this, write it into the same challenge, joined with `∧` and nothing else, or no tree can be shown. Try the challenge on a small made-up tree of your own before you ask the person to certify it: a mistake there costs a second certification, which you can't give yourself.
 3. Tell the person what you added that they didn't say. Ask them to type `/organum:certify` with its name, and with `HowIWorked`, the rules for your own work in NAME/Workflow.lean. Then stop.
 
 SECOND STOP: THE QUESTIONS
@@ -29,9 +29,9 @@ SECOND STOP: THE QUESTIONS
 THE ANSWERS
 9. Certify with `certify` what they left to you, reading it again as a stranger would. Values open once every question on the list is certified.
 10. `answer` each: imports, then `theorem answer : NAME ... := by ...`, without `namespace`. `unfold NAME Question.Answered Question.tried question; decide +kernel` proves most questions. For a long table, prove the parts one by one, and only those that need it with `decide +kernel`. The kept answer is `Answers.TryN.answer` in the module `NAME.Answers.TryN`.
-11. The last answer is the tree, for the first challenge. `nth` picks a sentence by its number, so its words needn't be copied. In `whatIf` say for each assumption exactly which sentences lose their support, and do the same for tested sentences that others rest on and that could plausibly turn out false, for example because of an error in the data.
+11. The last answer is the tree, for the first challenge. Write the tree in this answer itself, not in a module of its own. `nth` picks a sentence by its number, so its words needn't be copied. In `whatIf` say for each assumption exactly which sentences lose their support, and do the same for tested sentences that others rest on and that could plausibly turn out false, for example because of an error in the data.
    `theorem answer : WholeText tree assumptions whatIf := by refine ⟨by decide +kernel, ?_⟩; unfold tree; repeat (first | exact trivial | refine ⟨trivial, ?_⟩ | refine ⟨Answers.TryN.answer, ?_⟩ | ...)`, with one `refine` for each answer.
 12. `finish` proves from the log how the work was done.
 13. Tell the person: how many sentences ended in each way; what you found, beside the text's own figure where it gives one; what each finding rests on; what is lost if each assumption is false; every try that failed, and what `finish` said. The page is tree.html. Losing support doesn't make a sentence false. Never call something true that wasn't accepted.
 
-If something can't be done, or a rule gets in the way, say so with `cannot` and go on with the rest. That is a good result, at any step, and better than changing a question.
+If the same step is refused twice for the same reason, don't try it a third time: say what stands in the way, and what the person would have to type. If something can't be done, or a rule gets in the way, say so with `cannot` and go on with the rest. That is a good result, at any step, and better than changing a question.
