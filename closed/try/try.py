@@ -41,7 +41,7 @@ def waiting():
     s = steps(); last = max((int(e["asked"]) for e in s if e["door"] == "list"), default=0); done = {e["asked"] for e in s if e["door"] == "certified"}
     return [e["asked"] for e in s if e["door"] == "listed" and e.get("about") == str(last) and e["asked"] not in done]
 for turn in range(8):
-    if any(e["door"] == "accepted" and e["asked"] == "HowIWorked" for e in steps()): break
+    if (P / "tree.md").exists() and any(e["door"] == "accepted" and e["asked"] == "HowIWorked" for e in steps()): break
     done = {f.stem for f in (P / "challenges").glob("*.json")}
     if new := first(done): certify(new)      # a first challenge that was written anew: only a person certifies it
     if w := waiting():
