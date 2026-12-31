@@ -46,14 +46,15 @@ def expect(label, ok, said=''):
     print('ok  ' if ok else 'FAILED', label, '' if ok else said, flush=True)
     if not ok: global bad; bad = 1
 bad = 0
+sys.stdout.reconfigure(encoding='utf-8')
 S = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=S.serve_forever, daemon=True).start()
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     os.environ.update(ORGANUM_ME=d + '/me.toml', CLAUDE_CONFIG_DIR=d + '/cfg', ANTHROPIC_BASE_URL=f'http://127.0.0.1:{S.server_port}', ANTHROPIC_API_KEY='none', ANTHROPIC_AUTH_TOKEN='', NO_PROXY='127.0.0.1', no_proxy='127.0.0.1', IS_SANDBOX='1')
     for k in ('CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT'): os.environ.pop(k, None)
     subprocess.run(['organum', 'new', 'Ponds', '--submitter', '1' * 32, '--called', 'tester'], cwd=d, capture_output=True); P = Path(d) / 'Ponds'
     subprocess.run(['organum', 'withdraw', '--example'], cwd=P, capture_output=True)
-    (P / 'data/originals').mkdir(parents=True, exist_ok=True); (P / 'data/originals' / FILE).write_text(CSV)
-    c = subprocess.Popen(['claude', '-p', '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--dangerously-skip-permissions', '--plugin-dir', str(CONN), '--plugin-dir', str(CONN / 'closed')], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    (P / 'data/originals').mkdir(parents=True, exist_ok=True); (P / 'data/originals' / FILE).write_text(CSV, encoding='utf-8', newline='\n')
+    c = subprocess.Popen([shutil.which('claude'), '-p', '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--dangerously-skip-permissions', '--plugin-dir', str(CONN), '--plugin-dir', str(CONN / 'closed')], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
     L = []
     for typed in ('begin', '/organum:certify HowIWorked', '/organum:certify HowIWorked yes', '/organum:certify MoreThanHalf', '/organum:certify MoreThanHalf yes', 'go on'):      # one at a time, as a person does
         c.stdin.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': typed}}) + '\n'); c.stdin.flush()
@@ -75,13 +76,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     expect('Lean takes the answer', 'accepted' in r[8], r[8])
     expect('the log proves how the work was done', 'HowIWorked holds' in r[9] and 'MoreThanHalf: 1 tries, 1 accepted' in r[9], r[9])
     f = P / 'trace/claude-code-log.json'
-    log = json.loads(f.read_text()) if f.exists() else {}
+    log = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     expect("Claude Code's log agrees with the trace", log.get('said') == [] and log.get('doors') == 6 and log.get('refused', 0) >= 3, log)
     before = sum('systemMessage' in json.dumps(l) for l in L)
     from organum import closed
-    closed.at(P); t = next((Path(d) / 'cfg/projects').rglob('*.jsonl')); keep = t.read_text()
+    closed.at(P); t = next((Path(d) / 'cfg/projects').rglob('*.jsonl')); keep = t.read_text(encoding='utf-8')
     extra = json.dumps({'message': {'content': [{'type': 'tool_use', 'id': 'z', 'name': 'Bash', 'input': {'command': 'ls'}}]}})
     for label, text, want in (('another tool', keep + extra + '\n', 'Other tools were used: Bash'), ('a missing use', '\n'.join(l for l in keep.splitlines() if D + 'draft' not in l), 'In the trace but not'), ('a changed form', keep.replace('tool_use', 'toolCall'), 'form')):
-        t.write_text(text); expect(f'it notices {label}', want in closed.logs(t)[1], closed.logs(t))
-    t.write_text(keep); T = P / 'trace/trace.jsonl'; T.write_text(T.read_text().replace('data/first.csv', 'data/other.csv')); expect('it notices a changed trace', 'broken at step' in closed.logs(t)[1], closed.logs(t))
+        t.write_text(text, encoding='utf-8', newline='\n'); expect(f'it notices {label}', want in closed.logs(t)[1], closed.logs(t))
+    t.write_text(keep, encoding='utf-8', newline='\n'); T = P / 'trace/trace.jsonl'; T.write_text(T.read_text(encoding='utf-8').replace('data/first.csv', 'data/other.csv'), encoding='utf-8', newline='\n'); expect('it notices a changed trace', 'broken at step' in closed.logs(t)[1], closed.logs(t))
 sys.exit(bad)
