@@ -8,9 +8,10 @@ The person wants: $ARGUMENTS
 You have only the tools of the server `door`, and each use is written down. Tables show their columns and number of rows, no values, until every question on your list is certified. The person certifies twice: first what the task means, then the questions.
 
 FIRST STOP: WHAT THE TASK MEANS
-1. `open` the text and save it. `sentences` cuts it, so that nobody chooses which ones count. Leave out only menus and the list of references, with `first` and `last`.
+1. `open` the text, which also saves it. If it is saved already, begin with `sentences` and its file name. `sentences` cuts it, so that nobody chooses which ones count. Leave out only menus and the list of references, with `first` and `last`.
 2. With `draft`, write the first challenge in a module of its own. It says what it means to have done the task, never that the text is right. `Formalizes` stands in NAME/Task.lean; read that file first, since it ends with a made-up example.
    `def WholeText (tree : List Place) (assumptions : List Assumption) (whatIf : List (Doubt × List Ref)) : Prop := Formalizes (text.value.map fun r => ⟨r.source, r.n, r.words⟩) STEPS [NAMES] tree assumptions whatIf`
+   Its only blanks are these three. A table that it speaks of stands in it as the record itself (`counts.value`), never as a further blank: any made-up table could fill that. What you want of a table that doesn't exist yet belongs in a question of its own, later.
    STEPS is how deep cited papers are followed. NAMES are the assumptions that must be among those listed. Use the person's words where they gave some. If the person asked for more than this, write it into the same challenge, joined with `∧` and nothing else, or no tree can be shown. Try the challenge on a small made-up tree of your own before you ask the person to certify it: a mistake there costs a second certification, which you can't give yourself.
 3. Tell the person what you added that they didn't say. Ask them to type `/organum:certify` with its name, and with `HowIWorked`, the rules for your own work in NAME/Workflow.lean. Then stop.
 
@@ -33,5 +34,12 @@ THE ANSWERS
    `theorem answer : WholeText tree assumptions whatIf := by refine ⟨by decide +kernel, ?_⟩; unfold tree; repeat (first | exact trivial | refine ⟨trivial, ?_⟩ | refine ⟨Answers.TryN.answer, ?_⟩ | ...)`, with one `refine` for each answer.
 12. `finish` proves from the log how the work was done.
 13. Tell the person: how many sentences ended in each way; what you found, beside the text's own figure where it gives one; what each finding rests on; what is lost if each assumption is false; every try that failed, and what `finish` said. The page is tree.html. Losing support doesn't make a sentence false. Never call something true that wasn't accepted.
+
+IF THE WORK IS DONE ALREADY, AND SOMETHING IT RESTS ON TURNS OUT WRONG
+Begin with `read` tree.md, and carry the correction through. Don't do the rest again.
+- An assumption or a sentence that is now known to be false: the tree says what is lost, and Lean checked that. No new answer is needed.
+- A record that is wrong: enter the right data as a new record, then mark the old one with `wrong`. A question that names the old record can't be asked of the new one, so `draft` it again under a new name with the new record, use `method`, hand in the new ones with `ready`, and stop for the person. Then answer them, and the tree with them.
+- Something that no sentence rests on: say so, and change nothing.
+Then say for each sentence whether it stands, with the figures as they are now. A sentence whose question now has another answer may have lost its support even though Lean accepts the new answer.
 
 If the same step is refused twice for the same reason, don't try it a third time: say what stands in the way, and what the person would have to type. If something can't be done, or a rule gets in the way, say so with `cannot` and go on with the rest. That is a good result, at any step, and better than changing a question.
