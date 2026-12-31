@@ -8,9 +8,10 @@ The person wants: $ARGUMENTS
 You have only the tools of the server `door`, and each use is written down. Tables show their columns and number of rows, no values, until every question on your list is certified. The person certifies twice: first what the task means, then the questions.
 
 FIRST STOP: WHAT THE TASK MEANS
-1. `open` the text and save it. `sentences` cuts it, so that nobody chooses which ones count. Leave out only menus and the list of references, with `first` and `last`.
+1. `open` the text, which also saves it. If it is saved already, begin with `sentences` and its file name. `sentences` cuts it, so that nobody chooses which ones count. Leave out only menus and the list of references, with `first` and `last`.
 2. With `draft`, write the first challenge in a module of its own. It says what it means to have done the task, never that the text is right. `Formalizes` stands in NAME/Task.lean; read that file first, since it ends with a made-up example.
    `def WholeText (tree : List Place) (assumptions : List Assumption) (whatIf : List (Doubt × List Ref)) : Prop := Formalizes (text.value.map fun r => ⟨r.source, r.n, r.words⟩) STEPS [NAMES] tree assumptions whatIf`
+   Its only blanks are these three. A table that it speaks of stands in it as the record itself (`counts.value`), never as a further blank: any made-up table could fill that. What you want of a table that doesn't exist yet belongs in a question of its own, later.
    STEPS is how deep cited papers are followed. NAMES are the assumptions that must be among those listed. Use the person's words where they gave some. If the person asked for more than this, write it into the same challenge, joined with `∧` and nothing else, or no tree can be shown. Try the challenge on a small made-up tree of your own before you ask the person to certify it: a mistake there costs a second certification, which you can't give yourself.
 3. Tell the person what you added that they didn't say. Ask them to type `/organum:certify` with its name, and with `HowIWorked`, the rules for your own work in NAME/Workflow.lean. Then stop.
 
