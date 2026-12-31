@@ -78,7 +78,7 @@ LEAD = [('Bash', {'command': 'ls', 'description': 'x'}), (D + 'open', {'address'
     (D + 'begin', {'paper': 'Text'}), agent('PAPER Text\nREAD'), (D + 'read', {'file': 'data/entry.csv'}), (D + 'draft', dict(module='First', text=FIRST)), 'I stop here.', 'PAGES',
     (D + 'paper', dict(name='Tank', address=AT + 'cited.txt', why='sentence 5 rests on it')), agent('PAPER Tank\nREAD'), [agent('PAPER Tank\nQUESTIONS'), agent('PAPER Text\nWAIT')], agent('PAPER Text\nQUESTIONS'), (D + 'draft', dict(module='Mine', text=ask())), method('Mine'),
     (D + 'ready', dict(questions=['Rows', 'Above'])), agent('PAPER Text\nAGAIN'), (D + 'ready', dict(questions=['Rows', 'Above'])), (D + 'certify', dict(name='Rows', asks=READ_SO)), 'Please decide.', agent('CHECK\nAll is right.', subagent_type='checker'), check, check, agent('PAPER Text\nREPAIR'), (D + 'ready', dict(questions=['Rows', 'Above'])), check, (D + 'answer', dict(challenge='Rows', text='x')), agent('PAPER Tank\nANSWERS'), agent('PAPER Text\nANSWERS'), (D + 'finish', {}),
-    lambda: (D + 'answer', dict(challenge='WholeText', text=tree())), (D + 'finish', {}), 'Done.']
+    lambda: (D + 'answer', dict(challenge='WholeText', text=tree())), (D + 'cannot', dict(why='w' * 199 + ' and more')), (D + 'finish', {}), 'Done.']
 ANSWER = lambda c, n, m, u: (D + 'answer', dict(challenge=c, text=f'import {N}.{m}\n\ntheorem answer : {c}{n} := by\n  {u}\n'))
 WORK = {
     ('Text', 'READ'): [(D + 'read', {'file': 'organum.toml'}), (D + 'begin', {'paper': 'Nowhere'}), (D + 'begin', {'paper': 'Text'}), (D + 'begin', {'paper': 'Text'}), ('Bash', {'command': 'ls', 'description': 'x'}), agent('PAPER Text\nx'), (D + 'open', {'address': AT + 'text.html'}), lambda: (D + 'sentences', dict(file=name_of('text'), name='entry', source='anything')), 'entry is the record.'],
@@ -164,6 +164,7 @@ one, two, three = (w('CHECK', i) for i in (1, 2, 3))
 expect("a checker gets the person's words and the questions", '/whole Formalize this text.' in one and 'WAITING FOR YOU: Rows, Above' in one, one)
 expect('it writes nothing, takes no paper, and sees no hidden value', one.count('a checker only reads') == 2 and 'def Rows' in one and 'hidden until' in one, one)
 expect('a second one gets the objection, and cannot certify what stayed as it was', 'each count is one row' in two and 'nothing of it was written anew' in two and 'Above is certified by you' in two, two)
+expect('the worker that repairs it gets the objection from the software', 'A CHECKER OBJECTED to Rows' in w('Text', 'REPAIR') and 'each count is one row' in w('Text', 'REPAIR'), w('Text', 'REPAIR'))
 expect('once it is repaired, a third one certifies it', 'Rows is certified by you' in three, three)
 expect('only workers of a paper answer its questions', 'a worker of Text answers Rows' in t and "Rows isn't a question of Tank" in w('Tank', 'ANSWERS'), t[-2000:] + w('Tank', 'ANSWERS'))
 expect('they do', all('✓ accepted' in w(x, 'ANSWERS') for x in ('Tank', 'Text')), w('Tank', 'ANSWERS')[-1500:] + w('Text', 'ANSWERS')[-1500:])

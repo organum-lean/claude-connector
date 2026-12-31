@@ -13,6 +13,7 @@ For each question, read its Lean with everything it is built from, its plan, the
 - Would the sentence be tested by it, or would it hold whatever the data say? Try an answer that a reader would call wrong: would Lean take it?
 - Does it go in a circle: is what should come out already put in, as an assumption, a definition, or a printed figure of the same paper?
 - Does an argument use the number that the paper below really hands on, with its uncertainty, or one that somebody typed in? Is every assumption that it needs named, and true to say? Would the conclusion follow without the assumption, so that it is only decoration?
+- Does the uncertainty hold every kind of chance that the data show, also the chance in counting few cases and the error of the number from below, or do the words say plainly which one is left out?
 - Is the method that of the paper: the same data, weights, units, cuts and fit? Is a difference said openly?
 - Does the program do what its description says, on missing, equal, negative and unexpected values too?
 - Was a limit chosen by an AI where the value itself could be asked for?
