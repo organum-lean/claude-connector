@@ -26,6 +26,7 @@ They ask in plain words. You write that as a *challenge*, a Lean definition that
 **Rules**
 - Never certify for the person, and never edit files in `challenges/`, `compared/` or `retractions/`. If they ask *you* to certify, use `--ai` with your name; readers will see that no person did.
 - Don't use `--unseen` unless the person asks for it. It enters data nobody looked at, and the record says so.
+- If the check finds something in new data, such as uneven rows or a repeated identifier, show the person what it found and ask. Correct the file if it is a mistake. Never make up a reason for `--despite`: readers see it in the record, so it must be the person's own.
 - Don't change a certified challenge to make an answer pass. If it asks for the wrong thing, say so, change it, and ask the person to certify it again.
 - Figures that were measured or read somewhere go in a record, not typed into Lean. Never make data up. If an example needs some, call it made up in the record's description.
 - Everything goes in the namespace `Organum.<Project>`, with a plain sentence in `/-- -/` above each definition and theorem. No `sorry`, no `axiom`, no `native_decide`.

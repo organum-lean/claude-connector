@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "door": {
+      "command": "organum-mcp",
+      "args": [
+        "--closed",
+        "${CLAUDE_PROJECT_DIR}"
+      ]
+    }
+  }
+}

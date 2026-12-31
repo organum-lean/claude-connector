@@ -1,0 +1,51 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "organum-claude",
+            "args": [
+              "--connector",
+              "2"
+            ],
+            "timeout": 20,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "organum-claude",
+            "args": [
+              "--connector",
+              "2"
+            ],
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "organum-claude",
+            "args": [
+              "--connector",
+              "2"
+            ],
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

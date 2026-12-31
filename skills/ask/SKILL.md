@@ -8,7 +8,7 @@ The person wants: $ARGUMENTS
 Write it as an Organum challenge in this project. The organum skill has the rules.
 
 1. Run `organum find` with the words that matter, and use the records and definitions that are there.
-2. In a Lean file of the project, such as `NAME/Asked/YourName.lean` beside its other files, write one definition that gives a `Prop`, with one or two plain sentences above it that say exactly what the Lean says. Its inputs are what an answer has to provide.
+2. In a Lean file of the project, such as `NAME/Asked/YourName.lean` beside its other files, write one definition that gives a `Prop`, with one or two plain sentences above it that say exactly what the Lean says. Its inputs are what an answer has to provide. If the person wants to know whether something is so, take `(answer : Bool)` and ask for `answer = true ↔ ...`, since a plain statement could never be answered with no.
 3. Look for answers that would satisfy the Lean but not the person: an empty list, a division by zero, a missing condition. Add what is needed, and say it in the sentences too.
    Lean can't tell what words mean: a sentence can say one thing and carry the label of another. If an answer brings text of its own, such as a policy, fix the exact wording where the person gave it, and tell them which words only they can judge.
 4. Run `organum check`.
