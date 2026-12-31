@@ -31,8 +31,10 @@ function world(on: On, now: { inside?: boolean; closed?: boolean; stale?: boolea
   const ran: { argv: string[]; cwd?: string; stdin?: string }[] = []
   const clock = mock.clock(on)
   on('session.cwd', () => ({ value: '/p' }))
-  on('fs.exists', (_, e) => ({ value: (world.inside && e.path.endsWith('/p/organum.toml')) || (world.closed && e.path.endsWith('/.organum/closed')) }))
-  on('fs.list', (_, e) => ({ value: (e.path ?? '').endsWith('/p') ? [{ name: 'organum.toml', kind: 'file', size: 1, mtimeMs: world.changed, isLink: false }] : [] }))
+  /** The engine hands a path on in the machine's own form: on Windows with a drive and backslashes. */
+  const posix = (path = '') => path.replaceAll('\\', '/')
+  on('fs.exists', (_, e) => ({ value: (world.inside && posix(e.path).endsWith('/p/organum.toml')) || (world.closed && posix(e.path).endsWith('/.organum/closed')) }))
+  on('fs.list', (_, e) => ({ value: posix(e.path).endsWith('/p') ? [{ name: 'organum.toml', kind: 'file', size: 1, mtimeMs: world.changed, isLink: false }] : [] }))
   on('process.run', (_, e) => {
     ran.push({ argv: [...e.argv], cwd: e.init?.cwd, stdin: e.init?.stdin })
     const checks = !e.argv.includes('--no-check')
