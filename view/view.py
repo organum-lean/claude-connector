@@ -3,6 +3,8 @@
     python view.py PROJECT ANSWER.md      draw that answer and open it in the browser
     python view.py PROJECT                draw the last one again, as things stand now
     python view.py PROJECT serve          one tool for an AI app (MCP over stdin and stdout): show_answer
+    python view.py PROJECT panel          the same facts as JSON, for the pane inside Claude Code; the answer comes on stdin
+                   [--no-check]           without running `organum check`: `stale` then says that the last one is too old
 
 It decides nothing. Whether a sentence holds, and in which words, is what `organum show` says. The rest is copied from the project's own files.
 The page is .organum/answer.html: one file, no server, nothing from the internet. Standard library only (Python 3.11 or later), with `organum` on the path."""
@@ -47,55 +49,68 @@ def addresses(p):
     return out
 
 
+def inside(p, to):
+    """A file of the project, or None."""
+    f = (p / to).resolve()
+    return f if f.is_relative_to(p) and f.is_file() else None
+
+
 def link(p, to, words, page=""):
     """A link to a web page or to a file of the project. Anything else stays words."""
     if to.startswith("https://"): return f'<a href="{e(to)}" target="_blank" rel="noreferrer">{e(words)}</a>'
-    f = (p / to).resolve()
-    if not f.is_relative_to(p) or not f.is_file(): return e(words)
+    f = inside(p, to)
+    if not f: return e(words)
     return f'<a href="../{e(urllib.parse.quote(f.relative_to(p).as_posix()))}{page}" target="_blank">{e(words)}</a>'
 
 
-def record(p, name, view, toml, marks, web, claims):
+def facts(p, name, view, toml, marks, web, claims):
     """One record: what it is, where it came from, and where in the original each value stands."""
     r = next((r for r in toml.get("records", []) if r.get("name") == name), {})
     now = next((t for _, t, d in view["lines"] if d and t.startswith(name + ",")), "")          # what the tool says is the matter with it
     bad = bool(GONE.fullmatch(now))
     wrong = next((m for m in reversed(marks) if m["record"].split("@")[0] == name), None) if bad else None
-    out = [f'<div class="card{" bad" if bad else ""}"><p class="name">{"✗" if bad else "▪"} {e(now or name)}</p><p>{e(r.get("about") or flat(view["says"]))}</p>']
-    if bad:
-        if wrong: out.append(f'<p class="red">Marked as wrong by {e(wrong.get("by") or "its maker")}, {e(wrong["when"][:10])}: {e(wrong["reason"])}</p>')
-        if wrong and wrong.get("replacement"): out.append(f'<p>Replaced by {e(wrong["replacement"])}</p>')
-        fell, on = [], False
-        for m, t, d in view["lines"]:
-            if m == "#": on = t.startswith("Also resting on")
-            elif on and d: fell.append(next((f"{n}: {flat(c['doc'])}" for n, c in claims.items() if n + ": " in t), t))
-        if fell: out.append('<p class="red">What falls with it</p><ul>' + "".join(f"<li>{e(t)}</li>" for t in fell) + "</ul>")
+    fell, on = [], False
+    for m, t, d in view["lines"] if bad else []:
+        if m == "#": on = t.startswith("Also resting on")
+        elif on and d: fell.append(next((f"{n}: {flat(c['doc'])}" for n, c in claims.items() if n + ": " in t), t))
     data, rows = p / r.get("file", "-"), []
     if data.is_file() and data.suffix == ".csv": rows = list(csv.reader(io.StringIO(data.read_text(encoding="utf-8-sig"))))
     files = [*r.get("originals", []), *(f for f, _ in r.get("run", {}).get("inputs", []) if f.startswith("data/originals/"))]
-    seen, links = {}, []
-    if r.get("detail"): links.append(e(r["detail"]))
-    if r.get("fetched_from"): links.append(link(p, r["fetched_from"], r["fetched_from"]))
+    seen, sources = {}, []                                              # a source: (words, where it leads or None, page, what follows)
+    if r.get("detail"): sources.append((r["detail"], None, "", ""))
+    if r.get("fetched_from"): sources.append((r["fetched_from"], r["fetched_from"], "", ""))
     for f in files:
         got = hashlib.sha256((p / f).read_bytes()).hexdigest() if (p / f).is_file() else ""
-        if got in web: links.append(link(p, web[got], web[got]))
-        links.append(link(p, f, "the copy that was saved" if f.startswith("data/originals/") else f))
+        if got in web: sources.append((web[got], web[got], "", ""))
+        sources.append(("the copy that was saved" if f.startswith("data/originals/") else f, f, "", ""))
     if rows and "found_in" in rows[0]:
         i = rows[0].index("found_in")
         for x in rows[1:]: seen.setdefault(x[i], 0); seen[x[i]] += 1
         pdf = next((f for f in files if f.lower().endswith(".pdf")), None)
         for place, n in list(seen.items())[:8]:
             at = re.match(r"(?:p\.|page)\s*(\d+)", place, re.I)
-            links.append((link(p, pdf, place, f"#page={at[1]}") if pdf and at else e(place)) + f" ({n} value{'s' * (n > 1)})")
-        if len(seen) > 8: links.append(f"and {len(seen) - 8} more places")
-    out.append("".join(f'<p class="from">{l}</p>' for l in links) or '<p class="amber">No source is given</p>')
-    out += [f'<p class="{"amber" if d else "dim"}">{e(t)}</p>' for m, t, d in view["lines"] if m == "" and "ompared with its source" in t]
-    if r.get("unseen"): out.append('<p class="amber">Nobody looked at it before it was entered</p>')
-    out += [f'<p class="amber">Not known: {e(u)}</p>' for u in r.get("unknown", [])]
+            sources.append((place, pdf if pdf and at else None, f"#page={at[1]}" if pdf and at else "", f" ({n} value{'s' * (n > 1)})"))
+        if len(seen) > 8: sources.append((f"and {len(seen) - 8} more places", None, "", ""))
+    return {"title": now or name, "about": r.get("about") or flat(view["says"]), "bad": bad, "marked": wrong, "falls": fell, "sources": sources,
+            "compared": [(t, d) for m, t, d in view["lines"] if m == "" and "ompared with its source" in t], "unseen": bool(r.get("unseen")),
+            "unknown": r.get("unknown", []), "rows": rows, "file": r.get("file", ""), "says": flat(view["says"])}
+
+
+def record(p, c):
+    """One record on the page."""
+    wrong, rows = c["marked"], c["rows"]
+    out = [f'<div class="card{" bad" if c["bad"] else ""}"><p class="name">{"✗" if c["bad"] else "▪"} {e(c["title"])}</p><p>{e(c["about"])}</p>']
+    if wrong: out.append(f'<p class="red">Marked as wrong by {e(wrong.get("by") or "its maker")}, {e(wrong["when"][:10])}: {e(wrong["reason"])}</p>')
+    if wrong and wrong.get("replacement"): out.append(f'<p>Replaced by {e(wrong["replacement"])}</p>')
+    if c["falls"]: out.append('<p class="red">What falls with it</p><ul>' + "".join(f"<li>{e(t)}</li>" for t in c["falls"]) + "</ul>")
+    out.append("".join(f'<p class="from">{link(p, to, words, page) if to else e(words)}{e(after)}</p>' for words, to, page, after in c["sources"]) or '<p class="amber">No source is given</p>')
+    out += [f'<p class="{"amber" if d else "dim"}">{e(t)}</p>' for t, d in c["compared"]]
+    if c["unseen"]: out.append('<p class="amber">Nobody looked at it before it was entered</p>')
+    out += [f'<p class="amber">Not known: {e(u)}</p>' for u in c["unknown"]]
     if rows:
         out.append(f'<details><summary>{len(rows) - 1} rows</summary><div class="wide"><table><tr>{"".join(f"<th>{e(c)}</th>" for c in rows[0])}</tr>' +
-                   "".join(f'<tr>{"".join(f"<td>{e(c)}</td>" for c in x)}</tr>' for x in rows[1:9]) + f'</table></div><p>{link(p, r["file"], "All rows")}</p></details>')
-    out.append(f'<details><summary>How it came in, in full</summary><p>{e(flat(view["says"]))}</p></details></div>')
+                   "".join(f'<tr>{"".join(f"<td>{e(c)}</td>" for c in x)}</tr>' for x in rows[1:9]) + f'</table></div><p>{link(p, c["file"], "All rows")}</p></details>')
+    out.append(f'<details><summary>How it came in, in full</summary><p>{e(c["says"])}</p></details></div>')
     return "".join(out)
 
 
@@ -129,7 +144,8 @@ def ifs(question, uses, words):
     return [(n, m[0]) for n, t in texts for m in re.finditer(r"\bIF\b[^.]*\.?", flat(t))]
 
 
-def panel(p, i, v, last, drawn):
+def statement(v, last):
+    """What one statement assumes, rests on and says in Lean, for whoever draws it."""
     words = {w["name"]: w for w in [*last.get("words", []), *last.get("others", [])]}
     asks = last.get("challenges", [])
     is_ = lambda n: n == v["name"] or n.endswith("." + v["name"])
@@ -137,24 +153,30 @@ def panel(p, i, v, last, drawn):
     uses = (q or next((c for c in last["claims"] if is_(c["name"])), {})).get("words", [])
     kind = "good" if v["holds"] else "none" if v["kind"] != "claim" else "bad" if v["state"] in ("refuted", "retracted", "absent") else "doubt"
     head = {"challenge": "A question, not an answer", "record": "A record", "word": "A definition"}.get(v["kind"], v["words"])
-    out = [f'<section id="s{i}" class="panel"><h2>Organum</h2><h3>The answer says</h3><p class="said">{e(v["sentence"])}</p>',
-           f'<p class="state {kind}">{ {"good": "✓", "bad": "✗", "doubt": "!", "none": "▪"}[kind]} {e(head)}</p>', bars(ranges(v["lean"], uses, words), v["holds"])]
     rests, on = [], False
     for m, t, d in v["lines"]:
         if m == "#": on = t.startswith("Records it rests on"); none = t if t.startswith("It rests on no record") else ""; rests += [("", none)] if none else []
         elif on and m: rests.append((t.split(",")[0], t))
     if v["kind"] == "record": rests = [(short(v["name"]), "")]
-    if v["kind"] in ("claim", "challenge"):
-        found = ifs(v["says"], uses, words)
+    lean = [v["lean"]] * bool(v["lean"]) + [words[n]["lean"] for n in ([q["name"]] if q else []) + list(uses) if n in words and not (q and n == q["name"] and n in uses)]
+    return {"kind": kind, "head": head, "ranges": ranges(v["lean"], uses, words), "rests": rests, "asked": bool(q), "lean": lean,
+            "assumes": ifs(v["says"], uses, words) if v["kind"] in ("claim", "challenge") else None,
+            "certified": [(t, d) for m, t, d in v["lines"] if t.startswith(("Certified", "Not certified", "Changed since"))]}
+
+
+def panel(p, i, v, last, drawn):
+    s = statement(v, last)
+    kind, rests = s["kind"], s["rests"]
+    out = [f'<section id="s{i}" class="panel"><h2>Organum</h2><h3>The answer says</h3><p class="said">{e(v["sentence"])}</p>',
+           f'<p class="state {kind}">{ {"good": "✓", "bad": "✗", "doubt": "!", "none": "▪"}[kind]} {e(s["head"])}</p>', bars(s["ranges"], v["holds"])]
+    if (found := s["assumes"]) is not None:
         out.append("<h3>It holds only</h3>" if found else "<h3>What it assumes</h3>")
         out += [f'<p class="if"><b>IF</b>{e(t[2:])}{f"<span class=dim> (definition {e(n)})</span>" if n else ""}</p>' for n, t in found] or ['<p class="dim">No IF is written in the question or its definitions</p>']
-    if rests: out.append(f"<h3>{'The record' if v['kind'] == 'record' else 'It rests on'}</h3>" + '<div class="tree">' + "".join(drawn[n] if n in drawn else f"<p>{e(t)}</p>" for n, t in rests) + "</div>")
-    out.append(f'<h3>{"What was asked" if q else "In words"}</h3><p>{e(flat(v["says"]))}</p>')
-    out += [f'<p class="{"amber" if d else "dim"}">{e(t)}</p>' for m, t, d in v["lines"] if t.startswith(("Certified", "Not certified", "Changed since"))]
-    lean = [v["lean"]] * bool(v["lean"]) + [words[n]["lean"] for n in ([q["name"]] if q else []) + list(uses) if n in words and not (q and n == q["name"] and n in uses)]
-    if lean: out.append(f'<details><summary>In Lean</summary><pre>{e(chr(10).join(x + chr(10) for x in lean))}</pre></details>')
-    others = [(m, t, d) for m, t, d in v["lines"]]
-    out.append('<details><summary>Everything Organum says about it</summary>' + "".join(f"<h4>{e(t)}</h4>" if m == "#" else f'<p class="{"amber" if d else ""}">{e(m)} {e(t)}</p>' for m, t, d in others) + "</details></section>")
+    if rests: out.append(f"<h3>{'The record' if v['kind'] == 'record' else 'It rests on'}</h3>" + '<div class="tree">' + "".join(record(p, drawn[n]) if n in drawn else f"<p>{e(t)}</p>" for n, t in rests) + "</div>")
+    out.append(f'<h3>{"What was asked" if s["asked"] else "In words"}</h3><p>{e(flat(v["says"]))}</p>')
+    out += [f'<p class="{"amber" if d else "dim"}">{e(t)}</p>' for t, d in s["certified"]]
+    if lean := s["lean"]: out.append(f'<details><summary>In Lean</summary><pre>{e(chr(10).join(x + chr(10) for x in lean))}</pre></details>')
+    out.append('<details><summary>Everything Organum says about it</summary>' + "".join(f"<h4>{e(t)}</h4>" if m == "#" else f'<p class="{"amber" if d else ""}">{e(m)} {e(t)}</p>' for m, t, d in v["lines"]) + "</details></section>")
     return "".join(out), kind
 
 
@@ -203,19 +225,56 @@ def prose(p, text, place):
     return "\n".join(out)
 
 
-def draw(p, text):
-    """Check the links, collect what each statement rests on, and write the page."""
+def checked(p, text, check=True):
+    """`organum show --text`, after `organum check` if the last check is too old for it. Without `check`: what it says now, and whether it is too old."""
     try: got = asked(p, "--text", say=text)
     except ValueError: got = None
-    if not got or LOST.search(got["text"]) or any(v["state"] == "outOfDate" for v in got["links"].values()):      # an answer from a minute ago isn't in the last check
+    old = not got or bool(LOST.search(got["text"])) or any(v["state"] == "outOfDate" for v in got["links"].values())      # an answer from a minute ago isn't in the last check
+    if old and check:
         code, out, err = organum(p, "check")                     # as things stand now, not as they were
-        got = asked(p, "--text", say=text)
+        got, old = asked(p, "--text", say=text), False
+    return got, old
+
+
+def gathered(p):
+    """The last check, the project's settings, and what its files say about each record."""
     last, toml = read(p / ".organum" / "last.json", {}), tomllib.loads((p / "organum.toml").read_text(encoding="utf-8"))
     marks, web = [read(f, {}) for f in sorted((p / "retractions").glob("*.json"))], addresses(p)
     names = [short(r["name"]) for r in last.get("records", [])]
     names = [n for n in names if names.count(n) == 1]                  # two with one name: only the tool's own line is shown
     claims = {c["name"].removeprefix(f"Organum.{toml.get('name')}."): {**c, "doc": next((q["says"] for q in last.get("challenges", []) if c["name"] in [*q["answers"], *q.get("fallen", {})]), c["doc"])} for c in last.get("claims", [])}
-    drawn = {n: record(p, n, v, toml, [m for m in marks if m.get("record")], web, claims) for n, v in zip(names, asked(p, *names, "--json"))} if names else {}
+    drawn = {n: facts(p, n, v, toml, [m for m in marks if m.get("record")], web, claims) for n, v in zip(names, asked(p, *names, "--json"))} if names else {}
+    return last, toml, drawn
+
+
+def in_pane(p, text, check=True):
+    """The same as the page holds, as data. `stale` if `organum check` would have to run and may not."""
+    got, stale = checked(p, text, check)
+    if not got: return {"stale": stale}
+    links = {}
+    if got["links"]:
+        last, _, drawn = gathered(p)
+        def source(words, to, page, after):
+            if to and to.startswith("https://"): return {"words": words + after, "url": to}
+            f = to and inside(p, to)
+            return {"words": words + after, **({"file": f.relative_to(p).as_posix()} if f else {})}
+        for to, v in got["links"].items():
+            s, records = statement(v, last), []
+            for name, line in s["rests"]:
+                c = drawn.get(name)
+                if not c: records.append({"title": line}); continue
+                records.append({**{k: c[k] for k in ("title", "about", "bad", "falls", "compared", "unseen", "unknown")}, "sources": [source(*x) for x in c["sources"]],
+                                "marked": c["marked"] and {"by": c["marked"].get("by") or "its maker", "when": c["marked"]["when"][:10], "reason": c["marked"]["reason"], "replacement": c["marked"].get("replacement", "")}})
+            links[to] = {**{k: v[k] for k in ("sentence", "holds")}, "says": flat(v["says"]), "records": records,
+                         **{k: s[k] for k in ("kind", "head", "asked", "lean", "assumes", "certified")},
+                         "ranges": [f"{n + ': ' if n else ''}{a / 10:.1f}% to {b / 10:.1f}%" for n, a, b in s["ranges"]]}
+    return {"stale": stale, "text": got["text"], "links": links}
+
+
+def draw(p, text):
+    """Check the links, collect what each statement rests on, and write the page."""
+    got, _ = checked(p, text)
+    last, toml, drawn = gathered(p)
     place, panels = {}, []
     for i, (to, v) in enumerate(got["links"].items(), 1):
         h, kind = panel(p, i, v, last, drawn)
@@ -284,6 +343,11 @@ def project(at):
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     if sys.argv[2:] == ["serve"]: return serve(sys.argv[1])
+    if sys.argv[2:3] == ["panel"]:
+        sys.stdin.reconfigure(encoding="utf-8"); sys.stdout.reconfigure(encoding="utf-8")
+        try: print(json.dumps(in_pane(project(sys.argv[1]), sys.stdin.read(), "--no-check" not in sys.argv), ensure_ascii=False))
+        except (ValueError, OSError) as x: sys.exit(f"✗ {x}")
+        return
     try: f, *_ = show(project(sys.argv[1]), Path(sys.argv[2]).read_text(encoding="utf-8") if sys.argv[2:] else None)
     except (ValueError, OSError) as x: sys.exit(f"✗ {x}")
     print(f)
