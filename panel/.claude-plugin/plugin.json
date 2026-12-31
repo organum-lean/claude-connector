@@ -1,0 +1,8 @@
+{
+  "name": "organum-panel",
+  "version": "0.1.0",
+  "description": "Organum's answers inside Claude Code: each confirmed sentence opens onto what Organum says about it",
+  "author": { "name": "organum-lean" },
+  "license": "Apache-2.0",
+  "types": "./types/index.d.ts"
+}
