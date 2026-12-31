@@ -52,7 +52,7 @@ def expect(label, ok, said=''):
     if not ok: global bad; bad = 1
 def talk(P, *typed):
     """A person types these, one at a time, waiting for each answer."""
-    c = subprocess.Popen(['claude', '-p', '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--dangerously-skip-permissions', '--plugin-dir', str(CONN), '--plugin-dir', str(CONN / 'closed')], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    c = subprocess.Popen([shutil.which('claude'), '-p', '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--dangerously-skip-permissions', '--plugin-dir', str(CONN), '--plugin-dir', str(CONN / 'closed')], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
     L = []
     for x in typed:
         c.stdin.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': x}}) + '\n'); c.stdin.flush()
@@ -65,9 +65,10 @@ def project(d, name, **files):
     subprocess.run(['organum', 'new', name, '--submitter', '1' * 32, '--called', 'tester'], cwd=d, capture_output=True); P = Path(d) / name
     subprocess.run(['organum', 'withdraw', '--example'], cwd=P, capture_output=True)
     (P / 'data/originals').mkdir(parents=True, exist_ok=True)
-    for f, x in files.items(): (P / 'data/originals' / f"{hashlib.sha256(x.encode()).hexdigest()[:16]}.{f}").write_text(x)
+    for f, x in files.items(): (P / 'data/originals' / f"{hashlib.sha256(x.encode()).hexdigest()[:16]}.{f}").write_text(x, encoding='utf-8', newline='\n')
     return P
 bad = 0
+sys.stdout.reconfigure(encoding='utf-8')
 S = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=S.serve_forever, daemon=True).start()
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     os.environ.update(ORGANUM_ME=d + '/me.toml', CLAUDE_CONFIG_DIR=d + '/cfg', ANTHROPIC_BASE_URL=f'http://127.0.0.1:{S.server_port}', ANTHROPIC_API_KEY='none', ANTHROPIC_AUTH_TOKEN='', NO_PROXY='127.0.0.1', no_proxy='127.0.0.1', IS_SANDBOX='1')
@@ -92,15 +93,15 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     expect('Lean takes the answer', 'accepted' in r[11], r[11])
     expect('the log proves how the work was done', 'HowIWorked holds' in r[12] and 'MoreThanHalf: 1 tries, 1 accepted' in r[12] and "can't be done: nothing here" in r[12], r[12])
     f = P / 'trace/claude-code-log.json'
-    log = json.loads(f.read_text()) if f.exists() else {}
+    log = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     expect("Claude Code's log agrees with the trace", log.get('said') == [] and log.get('doors') == 9 and log.get('refused', 0) >= 3, log)
     before = sum('systemMessage' in json.dumps(l) for l in L)
     from organum import closed
-    closed.at(P); t = next((Path(d) / 'cfg/projects').rglob('*.jsonl')); keep = t.read_text()
+    closed.at(P); t = next((Path(d) / 'cfg/projects').rglob('*.jsonl')); keep = t.read_text(encoding='utf-8')
     extra = json.dumps({'message': {'content': [{'type': 'tool_use', 'id': 'z', 'name': 'Bash', 'input': {'command': 'ls'}}]}})
     for label, text, want in (('another tool', keep + extra + '\n', 'Other tools were used: Bash'), ('a missing use', '\n'.join(l for l in keep.splitlines() if D + 'draft' not in l), 'In the trace but not'), ('a changed form', keep.replace('tool_use', 'toolCall'), 'form')):
-        t.write_text(text); expect(f'it notices {label}', want in closed.logs(t)[1], closed.logs(t))
-    t.write_text(keep); T = P / 'trace/trace.jsonl'; T.write_text(T.read_text().replace('data/first.csv', 'data/other.csv')); expect('it notices a changed trace', 'broken at step' in closed.logs(t)[1], closed.logs(t))
+        t.write_text(text, encoding='utf-8', newline='\n'); expect(f'it notices {label}', want in closed.logs(t)[1], closed.logs(t))
+    t.write_text(keep, encoding='utf-8', newline='\n'); T = P / 'trace/trace.jsonl'; T.write_text(T.read_text(encoding='utf-8').replace('data/first.csv', 'data/other.csv'), encoding='utf-8', newline='\n'); expect('it notices a changed trace', 'broken at step' in closed.logs(t)[1], closed.logs(t))
     # a whole text: its sentences, a first challenge, questions that are certified or left, conclusions, and the tree
     TEXT = '<html><body><p>Menu</p><h1>Frogs in ponds</h1>\n<p>Three ponds held 83 frogs in all. They need water to live [1].</p>\n<p>The counts are high because the ponds are kept clean.</p><p>We thank Ann.</p>\n<p>References</p></body></html>'
     CITED, PONDS = 'Frogs were kept dry.\nWithout water, all 12 frogs died within a day.\n', 'pond,frogs\nMarshwood,41\nsouth,42\nold mill,0\n'
@@ -176,7 +177,7 @@ theorem answer : WholeText tree [⟨"no immigration", "No frogs came from other 
   repeat (first | exact trivial | refine ⟨trivial, ?_⟩ | refine ⟨Answers.{A}.answer, ?_⟩ | refine ⟨Answers.{B}.answer, ?_⟩)
 """
     likes = dict(granted='every recorded pond counts', wanted=['the number', 'a small number', 'a disappointing zero'], unwanted=['the mean', 'only two ponds', 'another year', 'newts too', 'a guess'])
-    kept = lambda c: next(f.stem for f in (P / 'Frogs/Answers').glob('Try*.lean') if f'An answer to {c}' in f.read_text())
+    kept = lambda c: next(f.stem for f in (P / 'Frogs/Answers').glob('Try*.lean') if f'An answer to {c}' in f.read_text(encoding='utf-8'))
     handed = lambda *change: (D + 'answer', dict(challenge='WholeText', text=TREE.replace('{A}', kept('InAll')).replace('{B}', kept('Clean')).replace(*change)))
     look = (D + 'read', {'file': 'data/visits.csv'})
     plan[:] = [(D + 'sentences', dict(file=name(TEXT, '.html'), name='entry', source='text', first='Frogs in ponds', last='We thank Ann.')), (D + 'draft', dict(module='First', text=FIRST)), 'Please certify the first challenge.',
@@ -200,8 +201,8 @@ theorem answer : WholeText tree [⟨"no immigration", "No frogs came from other 
     expect('questions and conclusions are answered', all('✓ accepted' in x for x in r[14:16]), r[14:16])
     expect('a wrong list of what is lost is refused', 'refused' in r[16] and 'is false' in r[16], r[16])
     expect("a question can't be made up in the answer", "can't be made in the answer" in r[17], r[17])
-    expect('the tree is accepted and shown', '✓ accepted' in r[18] and 'certified by the AI' in (P / 'tree.md').read_text() and 'What if this were false' in (P / 'tree.html').read_text() if (P / 'tree.md').exists() else False, r[18])
+    expect('the tree is accepted and shown', '✓ accepted' in r[18] and 'certified by the AI' in (P / 'tree.md').read_text(encoding='utf-8') and 'What if this were false' in (P / 'tree.html').read_text(encoding='utf-8') if (P / 'tree.md').exists() else False, r[18])
     expect('the log proves how the whole work was done', 'HowIWorked holds' in r[19] and 'left them to it: Clean' in r[19], r[19])
-    log = json.loads((P / 'trace/claude-code-log.json').read_text())
+    log = json.loads((P / 'trace/claude-code-log.json').read_text(encoding='utf-8'))
     expect("Claude Code's log agrees with it too", log['said'] == [] and log['doors'] == 20, log)
 sys.exit(bad)

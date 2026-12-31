@@ -1,7 +1,7 @@
 #!/bin/bash
 # The setup script of the cloud environment: puts Organum's tool, Lean and a built library in /opt/organum. Runs once, as root.
 set -eu
-TOOL=8e31159e957364b67d718f270873a127209d3d49      # the commit of organum-tool
+TOOL=2c4e7a902b515ecbd1beb59aaed2e177f3ae5269      # the commit of organum-tool
 D=/opt/organum; export HOME=/root PATH="/root/.elan/bin:/root/.local/bin:$PATH" ORGANUM_ME=$D/me.toml
 mkdir -p $D; cd $D
 ( command -v bwrap >/dev/null || { apt-get update -q; apt-get install -yq bubblewrap; } ) > apt.log 2>&1 &
@@ -11,5 +11,6 @@ wait
 [ -x env/bin/organum-claude ] || { cat tool.log; exit 1; }
 export PATH=$D/env/bin:$PATH
 [ -d Seed ] || organum new Seed --called Setup </dev/null > seed.log 2>&1
+echo $TOOL > version
 cd Seed; lake build Organum > ../lake.log 2>&1 || { tail -20 ../lake.log; exit 1; }
 bwrap --ro-bind / / --unshare-net true && echo "Organum is ready in $D. Programs can be shut in."
