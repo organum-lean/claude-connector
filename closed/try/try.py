@@ -3,7 +3,7 @@ import json, os, re, subprocess, sys, threading, time
 from pathlib import Path
 conn, model, prompt = sys.argv[1:]
 P, start, LIMIT = Path.cwd(), time.time(), 75 * 60
-c = subprocess.Popen(["claude", "-p", "--model", model, "--verbose", "--input-format", "stream-json", "--output-format", "stream-json", "--setting-sources", "project,local", "--dangerously-skip-permissions", "--plugin-dir", conn, "--plugin-dir", conn + "/closed"], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+c = subprocess.Popen(["claude", "-p", "--model", model, "--verbose", "--input-format", "stream-json", "--output-format", "stream-json", "--setting-sources", "project,local", "--plugin-dir", conn, "--plugin-dir", conn + "/closed"], cwd=P, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
 threading.Timer(LIMIT, c.kill).start()
 def say(x): print(f"[{int(time.time() - start) // 60}:{int(time.time() - start) % 60:02d}] {x}", flush=True)
 def type_(x):
