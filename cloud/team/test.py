@@ -71,7 +71,7 @@ LEAD = [('Bash', {'command': 'ls', 'description': 'x'}), (D + 'open', {'address'
     (D + 'paper', dict(name='Again', address=AT.replace('https://raw', 'http://raw') + 'text.html', why='twice')), agent('Work on Text'), agent('PAPER Text\nREAD', model='haiku'), ('Agent', {'description': 'x', 'prompt': 'PAPER Text\nx', 'subagent_type': 'general-purpose'}),
     (D + 'begin', {'paper': 'Text'}), agent('PAPER Text\nREAD'), (D + 'read', {'file': 'data/entry.csv'}), (D + 'draft', dict(module='First', text=FIRST)), 'I stop here.', 'PAGES',
     (D + 'paper', dict(name='Tank', address=AT + 'cited.txt', why='sentence 5 rests on it')), agent('PAPER Tank\nREAD'), [agent('PAPER Tank\nQUESTIONS'), agent('PAPER Text\nWAIT')], agent('PAPER Text\nQUESTIONS'), (D + 'draft', dict(module='Mine', text=ask())), method('Mine'),
-    (D + 'ready', dict(questions=['Rows', 'Above'])), 'Please decide.', 'PAGES', (D + 'answer', dict(challenge='Rows', text='x')), agent('PAPER Tank\nANSWERS'), agent('PAPER Text\nANSWERS'), (D + 'finish', {}),
+    (D + 'ready', dict(questions=['Rows', 'Above'])), agent('PAPER Text\nAGAIN'), (D + 'ready', dict(questions=['Rows', 'Above'])), 'Please decide.', 'PAGES', (D + 'answer', dict(challenge='Rows', text='x')), agent('PAPER Tank\nANSWERS'), agent('PAPER Text\nANSWERS'), (D + 'finish', {}),
     lambda: (D + 'answer', dict(challenge='WholeText', text=tree())), (D + 'finish', {}), 'Done.']
 ANSWER = lambda c, n, m, u: (D + 'answer', dict(challenge=c, text=f'import {N}.{m}\n\ntheorem answer : {c}{n} := by\n  {u}\n'))
 WORK = {
@@ -79,7 +79,8 @@ WORK = {
     ('Tank', 'READ'): [(D + 'begin', {'paper': 'Tank'}), (D + 'open', {'address': AT + 'text.html'}), (D + 'read', {'file': 'data/entry.csv'}), (D + 'open', {'address': AT + 'cited.txt'}), lambda: (D + 'sentences', dict(file=name_of('cited'), name='tank', source='x')), 'tank is the record.'],
     ('Tank', 'QUESTIONS'): [(D + 'begin', {'paper': 'Tank'}), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'ready', dict(questions=['Above'])), 'darkShare is handed on.'],
     ('Text', 'WAIT'): [(D + 'begin', {'paper': 'Text'}), (D + 'record', dict(file=visits, name='ponds', about='one count', columns=['pond', 'evening'], as_names=['pond', 'evening'])), 'done'],
-    ('Text', 'QUESTIONS'): [(D + 'begin', {'paper': 'Text'}), (D + 'read', {'file': 'data/tank.csv'}), (D + 'read', {'file': f'{N}/Handed.lean'}), method('Rows'), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'draft', dict(module='Ask', text=ask('def many := tank.value.length\n'))), (D + 'draft', dict(module='Ask', text=ask())), 'Rows is ready.'],
+    ('Text', 'QUESTIONS'): [(D + 'begin', {'paper': 'Text'}), (D + 'read', {'file': 'data/tank.csv'}), (D + 'read', {'file': f'{N}/Handed.lean'}), method('Rows'), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'draft', dict(module='Ask', text=ask('def many := tank.value.length\n'))), (D + 'draft', dict(module='Ask', text=ask().replace('/-- `answer` is the number of counts. -/\n', ''))), 'Rows is ready.'],
+    ('Text', 'AGAIN'): [(D + 'begin', {'paper': 'Text'}), (D + 'draft', dict(module='Ask', text=ask())), 'Its words are there now.'],
     ('Tank', 'ANSWERS'): [(D + 'begin', {'paper': 'Tank'}), ANSWER('Rows', ' 120', 'Ask', 'decide +kernel'), ANSWER('Above', '', 'Handed', 'unfold Above Argument.Holds above darkShare; exact ⟨fun w h _ => by subst h; decide +kernel, fun _ _ _ => trivial, ⟨26 / 30, rfl, trivial⟩, fun w h => by subst h; decide +kernel⟩'), 'answered'],
     ('Text', 'ANSWERS'): [(D + 'begin', {'paper': 'Text'}), ANSWER('Rows', ' 120', 'Ask', 'unfold Rows Question.Answered Question.tried rows_ darkShare; decide +kernel'), 'answered']}
 opened, told, heard, tools, lock = {}, [], {}, {}, threading.Lock()
@@ -144,16 +145,17 @@ expect("nor use its records, names and modules", all(x in w('Text', 'QUESTIONS')
 expect('what it hands on goes into the next question', 'Lean accepts the text' in w('Text', 'QUESTIONS'), w('Text', 'QUESTIONS')[-1500:])
 expect("a worker can't hand in the list", 'that is for the lead' in w('Tank', 'QUESTIONS'), w('Tank', 'QUESTIONS'))
 expect('the lead writes no question', 'so a worker of that paper writes it' in t and t.count('the lead does none of the work') == 3, t[-3000:])
+expect('a question without words of its own is refused', 'no words stand directly above Rows' in t, t[-2500:])
 expect('two questions wait', made() == ['Above', 'Rows'], (made(), t[-2500:]))
 t = type_(f'yes Rows {code("Rows")}\nyes Above {code("Above")}')
 expect('only workers of a paper answer its questions', 'a worker of Text answers Rows' in t and "Rows isn't a question of Tank" in w('Tank', 'ANSWERS'), t[-2000:] + w('Tank', 'ANSWERS'))
 expect('they do', all('✓ accepted' in w(x, 'ANSWERS') for x in ('Tank', 'Text')), w('Tank', 'ANSWERS')[-1500:] + w('Text', 'ANSWERS')[-1500:])
 expect('nothing is proved about workers before there is a tree', 'no tree was accepted yet' in t, t[-3000:])
 expect('the tree is accepted', 'The tree is in tree.html' in t, t[-3500:])
-expect('Lean proves that each paper had workers of its own', 'OneWorkerEach holds' in t and '- Text: 4 worker(s)' in t and '- Tank: 3 worker(s)' in t, t[-3000:])
+expect('Lean proves that each paper had workers of its own', 'OneWorkerEach holds' in t and '- Text: 5 worker(s)' in t and '- Tank: 3 worker(s)' in t, t[-3000:])
 log = json.loads((P / 'trace/claude-code-log.json').read_text()) if (P / 'trace/claude-code-log.json').exists() else {}
 expect("Claude Code's own log agrees", log.get('said') == [], log)
 notes = [json.loads(f.read_text()) for f in (P / 'trace/workers').glob('*.json')]
-expect('what was said to each worker, and what it reported, is kept', len(notes) == 7 and all(n['told'].startswith(f"PAPER {n['paper']}") and n['reported'] for n in notes), notes)
+expect('what was said to each worker, and what it reported, is kept', len(notes) == 8 and all(n['told'].startswith(f"PAPER {n['paper']}") and n['reported'] for n in notes), notes)
 c.stdin.close(); c.wait(60); V.shutdown()
 print('FAILED' if bad else 'all fine'); os._exit(bool(bad))
