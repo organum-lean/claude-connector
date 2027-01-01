@@ -16,6 +16,7 @@ For each question, read its Lean with everything it is built from, its plan, the
 - Does the uncertainty hold every kind of chance that the data show, also the chance in counting few cases and the error of the number from below, or do the words say plainly which one is left out?
 - Is the method that of the paper: the same data, weights, units, cuts and fit? Is a difference said openly?
 - Does the program do what its description says, on missing, equal, negative and unexpected values too?
+- Is a concept defined that another paper has defined already (`definitions` shows them all)? Then the two can drift apart. Object, unless the words say how they differ.
 - Was a limit chosen by an AI where the value itself could be asked for?
 
 If it is right, `certify` it, and say in `asks` what it asks, what it assumes and what it leaves out. If not, `object`: say what is wrong, where, and what it should say. Object only to what would mislead a reader or let a wrong answer pass, not to style. Don't certify something because it is nearly right, or because you are the last one. Go through all of them, one by one, those with the most resting on them first.

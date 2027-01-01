@@ -76,18 +76,20 @@ rounds = 0
 LEAD = [('Bash', {'command': 'ls', 'description': 'x'}), (D + 'open', {'address': AT + 'text.html'}), agent('PAPER Text\nREAD'), (D + 'paper', dict(name='Text', address=AT + 'text.html', why='the text itself')),
     (D + 'paper', dict(name='Again', address=AT.replace('https://raw', 'http://raw') + 'text.html', why='twice')), agent('Work on Text'), agent('PAPER Text\nREAD', model='haiku'), ('Agent', {'description': 'x', 'prompt': 'PAPER Text\nx', 'subagent_type': 'general-purpose'}),
     (D + 'begin', {'paper': 'Text'}), agent('PAPER Text\nREAD'), (D + 'read', {'file': 'data/entry.csv'}), (D + 'draft', dict(module='First', text=FIRST)), 'I stop here.', 'PAGES',
-    (D + 'paper', dict(name='Tank', address=AT + 'cited.txt', why='sentence 5 rests on it')), agent('PAPER Tank\nREAD'), [agent('PAPER Tank\nQUESTIONS'), agent('PAPER Text\nWAIT')], agent('PAPER Text\nQUESTIONS'), (D + 'draft', dict(module='Mine', text=ask())), method('Mine'),
+    (D + 'paper', dict(name='Tank', address=AT + 'cited.txt', why='sentence 5 rests on it')), (D + 'paper', dict(name='Tank', address=AT + 'cited.txt', why='sentence 5 rests on it', needed_by=['Text'])), (D + 'rests_on', dict(paper='Tank', on='Text', why='x')), agent('PAPER Tank\nREAD'), [agent('PAPER Tank\nQUESTIONS'), agent('PAPER Text\nWAIT')], agent('PAPER Text\nEARLY'), agent('PAPER Tank\nHAND'), agent('PAPER Text\nQUESTIONS'), (D + 'draft', dict(module='Mine', text=ask())), method('Mine'),
     (D + 'ready', dict(questions=['Rows', 'Above'])), agent('PAPER Text\nAGAIN'), (D + 'ready', dict(questions=['Rows', 'Above'])), (D + 'certify', dict(name='Rows', asks=READ_SO)), 'Please decide.', agent('CHECK\nAll is right.', subagent_type='checker'), check, check, agent('PAPER Text\nREPAIR'), (D + 'ready', dict(questions=['Rows', 'Above'])), check, (D + 'answer', dict(challenge='Rows', text='x')), agent('PAPER Tank\nANSWERS'), agent('PAPER Text\nANSWERS'), (D + 'finish', {}),
     lambda: (D + 'answer', dict(challenge='WholeText', text=tree())), (D + 'cannot', dict(why='w' * 199 + ' and more')), (D + 'finish', {}), 'Done.']
 ANSWER = lambda c, n, m, u: (D + 'answer', dict(challenge=c, text=f'import {N}.{m}\n\ntheorem answer : {c}{n} := by\n  {u}\n'))
 WORK = {
     ('Text', 'READ'): [(D + 'read', {'file': 'organum.toml'}), (D + 'begin', {'paper': 'Nowhere'}), (D + 'begin', {'paper': 'Text'}), (D + 'begin', {'paper': 'Text'}), ('Bash', {'command': 'ls', 'description': 'x'}), agent('PAPER Text\nx'), (D + 'open', {'address': AT + 'text.html'}), lambda: (D + 'sentences', dict(file=name_of('text'), name='entry', source='anything')), 'entry is the record.'],
     ('Tank', 'READ'): [(D + 'begin', {'paper': 'Tank'}), (D + 'open', {'address': AT + 'text.html'}), (D + 'read', {'file': 'data/entry.csv'}), (D + 'open', {'address': AT + 'cited.txt'}), lambda: (D + 'sentences', dict(file=name_of('cited'), name='tank', source='x')), 'tank is the record.'],
-    ('Tank', 'QUESTIONS'): [(D + 'begin', {'paper': 'Tank'}), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'ready', dict(questions=['Above'])), 'darkShare is handed on.'],
+    ('Tank', 'QUESTIONS'): [(D + 'begin', {'paper': 'Tank'}), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'definitions', {}), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'ready', dict(questions=['Above'])), 'darkShare is handed on.'],
+    ('Tank', 'HAND'): [(D + 'begin', {'paper': 'Tank'}), (D + 'hand_on', {'names': ['rows_']}), (D + 'hand_on', {'names': ['darkShare']}), 'handed on'],
+    ('Text', 'EARLY'): [(D + 'begin', {'paper': 'Text'}), method('Rows'), 'too early'],
     ('Text', 'WAIT'): [(D + 'begin', {'paper': 'Text'}), (D + 'record', dict(file=visits, name='ponds', about='one count', columns=['pond', 'evening'], as_names=['pond', 'evening'])), 'done'],
-    ('Text', 'QUESTIONS'): [(D + 'begin', {'paper': 'Text'}), (D + 'read', {'file': 'data/tank.csv'}), (D + 'read', {'file': f'{N}/Handed.lean'}), method('Rows'), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'draft', dict(module='Ask', text=ask('def many := tank.value.length\n'))), (D + 'draft', dict(module='Ask', text=ask().replace('/-- `answer` is the number of counts. -/\n', ''))), 'Rows is ready.'],
-    ('Text', 'AGAIN'): [(D + 'begin', {'paper': 'Text'}), (D + 'draft', dict(module='Ask', text=ask())), 'Its words are there now.'],
-    ('Text', 'REPAIR'): [(D + 'begin', {'paper': 'Text'}), CERTIFY('Rows'), (D + 'draft', dict(module='Ask', text=ask().replace('is the number of counts.', 'is the number of counts, each a row of the table.'))), 'Said so.'],
+    ('Text', 'QUESTIONS'): [(D + 'begin', {'paper': 'Text'}), (D + 'read', {'file': 'data/tank.csv'}), (D + 'read', {'file': f'{N}/Handed.lean'}), (D + 'definitions', {'words': 'frogs'}), method('Rows'), method('Above'), (D + 'draft', dict(module='Handed', text=HANDED)), (D + 'draft', dict(module='Ask', text=ask('def many := tank.value.length\n'))), (D + 'draft', dict(module='Ask', text=ask().replace('/-- `answer` is the number of counts. -/\n', ''))), 'Rows is ready.'],
+    ('Text', 'AGAIN'): [(D + 'begin', {'paper': 'Text'}), (D + 'definitions', {}), (D + 'draft', dict(module='Twin', text=lean(['Task'], '/-- the share of frogs in the dark half of a tank. -/\ndef darkPart : Rat := 26 / 30\n'))), (D + 'draft', dict(module='Ask', text=ask())), 'Its words are there now.'],
+    ('Text', 'REPAIR'): [(D + 'begin', {'paper': 'Text'}), CERTIFY('Rows'), (D + 'definitions', {}), (D + 'draft', dict(module='Ask', text=ask().replace('is the number of counts.', 'is the number of counts, each a row of the table.'))), 'Said so.'],
     ('Tank', 'ANSWERS'): [(D + 'begin', {'paper': 'Tank'}), ANSWER('Rows', ' 120', 'Ask', 'decide +kernel'), ANSWER('Above', '', 'Handed', 'unfold Above Argument.Holds above darkShare; exact ⟨fun w h _ => by subst h; decide +kernel, fun _ _ _ => trivial, ⟨26 / 30, rfl, trivial⟩, fun w h => by subst h; decide +kernel⟩'), 'answered'],
     ('Text', 'ANSWERS'): [(D + 'begin', {'paper': 'Text'}), ANSWER('Rows', ' 120', 'Ask', 'unfold Rows Question.Answered Question.tried rows_ darkShare; decide +kernel'), 'answered']}
 opened, told, heard, tools, lock = {}, [], {}, {}, threading.Lock()
@@ -151,6 +153,11 @@ expect('it cuts the text, under the name of its paper', '9 sentences' in w('Text
 expect('two pages wait: the task, and one worker for each paper', made() == ['OneWorkerEach', 'WholeText'], (made(), t[-2500:]))
 t = type_(f'yes WholeText {code("WholeText")}\nyes OneWorkerEach {code("OneWorkerEach")}')
 expect("a worker can't open or read another's paper", 'has workers of its own' in w('Tank', 'READ') and 'is a record of Text' in w('Tank', 'READ') and 'is a record of Tank' in w('Text', 'QUESTIONS'), w('Tank', 'READ') + w('Text', 'QUESTIONS'))
+expect('a paper says what rests on it, and never in a circle', 'say in needed_by' in t and 'neither can come first' in t, t)
+expect('no question is planned before the paper below has handed on its result', 'nothing was handed on there yet' in w('Text', 'EARLY') and 'has the name rows_' in w('Tank', 'HAND') and 'Tank (has handed on' in w('Text', 'QUESTIONS'), w('Text', 'EARLY') + w('Tank', 'HAND'))
+expect('a worker looks at the definitions before it writes one', 'look at the definitions that are there' in w('Tank', 'QUESTIONS') and 'darkShare (Tank' in w('Text', 'QUESTIONS'), w('Tank', 'QUESTIONS') + w('Text', 'QUESTIONS'))
+expect('and hears when it defines something twice', '`darkPart` in Twin and `darkShare` in Handed (Tank) seem to be the same' in w('Text', 'AGAIN'), w('Text', 'AGAIN'))
+expect('so does the checker', 'PERHAPS DEFINED TWICE: darkPart' in w('CHECK', 1), w('CHECK', 1)[:3000])
 expect('but reads the Lean that it hands on', 'def darkShare' in w('Text', 'QUESTIONS'), w('Text', 'QUESTIONS'))
 expect("nor use its records, names and modules", all(x in w('Text', 'QUESTIONS') for x in ('tank belongs to another paper', 'belongs to a question of Tank', 'the module Handed belongs to Tank')), w('Text', 'QUESTIONS'))
 expect('what it hands on goes into the next question', 'Lean accepts the text' in w('Text', 'QUESTIONS'), w('Text', 'QUESTIONS')[-1500:])
@@ -171,10 +178,10 @@ expect('they do', all('✓ accepted' in w(x, 'ANSWERS') for x in ('Tank', 'Text'
 expect('nothing is proved about workers before there is a tree', 'no tree was accepted yet' in t, t[-3000:])
 expect('the tree says who certified', 'which did none of the work' in (P / 'tree.md').read_text() and 'by no person' in (P / 'tree.md').read_text(), t[-1500:])
 expect('the tree is accepted', 'The tree is in tree.html' in t, t[-3500:])
-expect('Lean proves that each paper had workers of its own', 'OneWorkerEach holds' in t and '- Text: 6 worker(s)' in t and '- Tank: 3 worker(s)' in t, t[-3000:])
+expect('Lean proves that each paper had workers of its own', 'OneWorkerEach holds' in t and '- Text: 7 worker(s)' in t and '- Tank: 4 worker(s)' in t, t[-3000:])
 log = json.loads((P / 'trace/claude-code-log.json').read_text()) if (P / 'trace/claude-code-log.json').exists() else {}
 expect("Claude Code's own log agrees", log.get('said') == [], log)
 notes = [json.loads(f.read_text()) for f in (P / 'trace/workers').glob('*.json')]
-expect('what was said to each worker, and what it reported, is kept', len(notes) == 12 and all(n['told'].startswith(f"PAPER {n['paper']}" if 'checker' not in n['paper'] else 'CHECK') and n['reported'] for n in notes), notes)
+expect('what was said to each worker, and what it reported, is kept', len(notes) == 14 and all(n['told'].startswith(f"PAPER {n['paper']}" if 'checker' not in n['paper'] else 'CHECK') and n['reported'] for n in notes), notes)
 c.stdin.close(); c.wait(60); V.shutdown()
 print('FAILED' if bad else 'all fine'); os._exit(bool(bad))
