@@ -14,6 +14,11 @@
       "name": "organum-closed",
       "source": "./closed",
       "description": "In one project, leave Claude only Organum's own tools, and write down everything it looks at"
+    },
+    {
+      "name": "organum-panel",
+      "source": "./view",
+      "description": "Keep Organum's answers inside Claude Code: each confirmed sentence opens a pane with what it assumes and rests on"
     }
   ]
 }

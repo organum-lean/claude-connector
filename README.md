@@ -41,6 +41,25 @@ Ask Claude to show you its answer. It opens in your browser, and each sentence t
 rests on, with links to where they came from. A record marked as wrong is red, with what falls with it. The page is a file in the project (`.organum/answer.html`),
 needs no server and loads nothing from the internet. It shows how things stood when it was made: after a correction, ask Claude to show the answer again.
 
+## Keep answers inside Claude Code
+
+`organum-panel` is a third plugin, a mod for Claude Code. In an Organum project, a sentence that Claude links to a statement is drawn as `organum show --text` gives it back.
+Click it, and a pane titled Organum shows the sentence, its state, what it assumes, the records it rests on with where they came from, and the Lean. A record marked as wrong
+is red, with what falls with it. Outside an Organum project it does nothing.
+
+```
+/plugin install organum-panel@organum
+```
+
+It needs the organum tool and [uv](https://docs.astral.sh/uv/), and a Claude Code that runs mods; it was made with version 2.1.358.
+In VS Code the pane stands beside the chat only if the chat is at least 800 pixels wide, and otherwise above the prompt box.
+
+While `organum` is being asked, or if it fails, there is no check mark. When the last check is too old, the mod runs `organum check` once Claude is done.
+**In a closed project it never does that by itself**, since a check builds Lean that Claude may have written: you get a button, `Run organum check`, which only you can press.
+The mod counts a project as closed once `organum-closed` has ever been on in it (the file `.organum/closed`). It only draws: Claude gets no tool, command or text from it.
+
+The page below stays the way to share an answer.
+
 ## Which version of the tool it needs
 
 The connector and the tool speak a small language of their own, and each version of it has a number. This connector speaks **1**, as `hooks/hooks.json` says, and the closed one **2**.
@@ -50,5 +69,5 @@ If your tool doesn't know that number, Claude Code tells you which of the two to
 
 `skills/` holds what Claude is told, `hooks/hooks.json` what Claude Code sends to the tool. The answers come from
 [claude_code.py](https://github.com/organum-lean/organum-tool/blob/main/organum/claude_code.py) in the tool. If you change what is sent there, raise the number in both.
-`python test.py` tries the real thing: it needs the tool and `claude` installed, but no account. `view/` draws the page, only from what `organum` says, and `python view/test.py` needs
+`claude plugin test view` tests the mod, with a stand-in for the engine and for `organum`. `python test.py` tries the real thing: it needs the tool and `claude` installed, but no account. `view/` draws the page, only from what `organum` says, and `python view/test.py` needs
 neither of the two.
