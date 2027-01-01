@@ -5,7 +5,7 @@
 #   bash go.sh vscode     opens the same made-up project fresh, for a person, in VS Code
 set -u
 home="$HOME/organum-whole"; kit="$(cd "$(dirname "$0")" && pwd)"; conn="$(cd "$kit/../.." && pwd)"; env="$home/env"
-TOOL=df45d4c9a1874cb42fdeeb03ba0a2aa9861bf71b      # the commit of organum-tool that goes with this
+TOOL=899ba81e6083e25a2b6c0565f97a1702fad4acf2      # the commit of organum-tool that goes with this
 MODEL=claude-opus-5-6
 export PATH="$env/bin:$HOME/.elan/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin" PYTHONUTF8=1 ORGANUM_ME="$home/tryout-me/me.toml"
 stop() { printf '\n✗ %s\n' "$1"; exit 1; }
