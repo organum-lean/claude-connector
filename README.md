@@ -25,7 +25,7 @@ Say what you want in plain words, certify the Lean that asks for it, and have ev
 | `/organum:record spring yes` | exactly what you were shown becomes a record |
 | `/organum:check` | Claude runs the check and says in plain words what holds |
 
-You can also just talk. When Claude finishes and the project changed, `organum check` runs by itself, and Claude is sent back to whatever fails.
+You can also just talk. If you ask for something new without a command, Claude is told to write the challenge first. When Claude finishes and the project changed, `organum check` runs by itself, and Claude is sent back to whatever fails.
 
 Certifying is yours: Claude never receives that command. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
 you can. The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#use-it-with-claude-code) says more.

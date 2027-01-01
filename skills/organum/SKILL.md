@@ -21,7 +21,9 @@ You do the reasoning. Organum is the memory and the check: it keeps records (dat
 `organum check` checks everything. It runs by itself when you finish and the project changed. If data was wrong, correct the file, run `organum record`, and the check says which claims fell. `organum new NAME --called "THEIR NAME"` starts a project. The project's plug-ins may add commands and kinds of file.
 
 **The person's move**
-They ask in plain words. You write that as a *challenge*, a Lean definition that gives a `Prop` with the words above it (`/organum:ask`). They certify it by typing `/organum:certify NAME`.
+They ask in plain words. You write that as a *challenge*, a Lean definition that gives a `Prop` with the words above it (the skill `ask`). They certify it by typing `/organum:certify NAME`.
+
+They needn't type `/organum:ask`. **When they want something made, found out, measured or changed that no certified challenge asks for, use that skill first and start the work after they certified.** Just answer small talk and questions about what is here, and do without a new one what belongs to a certified challenge, what repairs something the check found, or what only tidies up. If they say that they don't want a challenge for something, do it without one and say that nobody certified what it should do.
 
 **Whose records count** is theirs to say too: `def NAME_people : List String := ["4b27f05936c84d1ea2f09b8c5d317e60"]` beside the challenge (and `NAME_sources`, such as `["clinicaltrials.gov"]`, or `NAME_compared_by` with the tags of people who must have compared the records with their source). If you need somebody else's records, ask: "I'd need records from Ben (7d31a462958f4c0b9e6a1f83c2d5b074), who entered X. Do you allow it?" Only after a yes, add the tag, and they certify again. `organum check` shows the tag behind each record of others.
 
