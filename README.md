@@ -71,3 +71,5 @@ If your tool doesn't know that number, Claude Code tells you which of the two to
 [claude_code.py](https://github.com/organum-lean/organum-tool/blob/main/organum/claude_code.py) in the tool. If you change what is sent there, raise the number in both.
 `claude plugin test view` tests the mod, with a stand-in for the engine and for `organum`. `python test.py` tries the real thing: it needs the tool and `claude` installed, but no account. `view/` draws the page, only from what `organum` says, and `python view/test.py` needs
 neither of the two.
+
+The Python files have one layout, which GitHub checks: `pipx run ruff==0.17.8 format .` makes it, and `pipx run ruff==0.17.8 check .` finds common mistakes.

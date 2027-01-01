@@ -1,2 +1,3 @@
 view/.claude-plugin/types/
 view/tsconfig.json
+__pycache__/
