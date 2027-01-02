@@ -67,8 +67,10 @@ def above : Argument where
   otherwise _ := True
   needed := false
 
+namespace Deep
 /-- more than half of the frogs sat in the dark. -/
 def Above : Prop := above.Holds
+end Deep
 """,
 )
 
@@ -236,7 +238,12 @@ LEAD = [
 ]
 ANSWER = lambda c, n, m, u: (
     D + "answer",
-    dict(challenge=c, text=f"import {N}.{m}\n\ntheorem answer : {c}{n} := by\n  {u}\n"),
+    dict(
+        challenge=c,
+        text=f"import {N}.{m}\n"
+        + f"open Organum.{N}.Deep\n" * (c == "Above")
+        + f"\ntheorem answer : {c}{n} := by\n  {u}\n",
+    ),
 )
 WORK = {
     ("Text", "READ"): [
