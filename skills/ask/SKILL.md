@@ -21,7 +21,7 @@ Write it as an Organum challenge in this project. The organum skill has the rule
    Then the person decides, with what is still open in front of them. Don't start another round unless they ask for it.
 7. Tell the person, in about five short lines of plain words: what you added that they didn't say, what only they can judge, one example that is accepted and one that is refused (made up, and never a hint at the answer), and every fault that is still open. What has to be trusted stands above the definition, and they see it when they certify. Don't list what you repaired.
 
-   Then ask them to type `/organum:certify NAME`, with the real name. Don't work out an answer or hint at one.
+   Then ask them to type `/organum:certify`. If several challenges wait, give the real name with it: `/organum:certify NAME`. Once they said yes, you hear it and go on with the answer. Don't work out an answer or hint at one.
 
 Don't certify it, and don't answer it before they have. They may certify it with faults open, or tell you to leave the attack out: that is theirs to decide. If they want something changed after they saw it, change that and nothing else. If a challenge that was meant for the person or their own AI is later to be answered by anyone, it needs the full attack and a new certification.
 

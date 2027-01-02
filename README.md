@@ -18,21 +18,17 @@ Say what you want in plain words, certify the Lean that asks for it, and have ev
 
 | You type | What happens |
 | --- | --- |
-| `/organum:ask find me a pond where frogs are always heard` | Claude writes the challenge in Lean, and says what it added |
-| `/organum:certify LivelyPond` | you read the words, the Lean and the records |
-| `/organum:certify LivelyPond yes` | you certify exactly what you were shown |
-| `/organum:record spring` | you see data Claude brought in: its rows, its source, and whether an AI read it |
-| `/organum:record spring yes` | exactly what you were shown becomes a record |
-| `/organum:check` | Claude runs the check and says in plain words what holds |
+| what you want, in your own words | Claude writes it in Lean as a challenge, has it checked once, and says in a few lines what it added |
+| `/organum:certify` | you see the page to check: your wish as it will be checked, the records, and what to watch out for. The Lean stands above it |
+| `/organum:certify yes` | you certify exactly what you were shown. Claude goes on, and Lean decides whether its answer counts |
 
-You can also just talk. If you ask for something new without a command, Claude is told to write the challenge first. When Claude finishes and the project changed, `organum check` runs by itself, and Claude is sent back to whatever fails.
+That is the usual way. If Claude brings in data, `/organum:record` shows you its rows, where it came from and whether an AI read it, and `/organum:record yes` makes it a record.
+If several things wait for you, add the name of one. `/organum:check` has everything checked again, which also happens by itself when Claude finishes and the project changed.
 
-Before you see a challenge, a second Claude that had no part in writing it tries to break it. Only three things are repaired first: it accepts something wrong, it refuses something
-right, or it can't be carried out. Normally that is one light check, since you or your own AI will answer, and what has to be trusted is
-written into the challenge. If others will answer, say so, or ask for the full attack: it takes at most two rounds. Then you decide, with what is still open in front of you. This uses up part of your Claude limit; say "without the attack" to leave it out.
-It finds faults, and can't show that there are none.
+The check before you see a challenge is done by a second Claude that had no part in writing it. It looks for three things: that it accepts something wrong, that it refuses something right, or that it can't be carried out.
+It finds faults, and can't show that there are none. It uses up part of your Claude limit; say "without the attack" to leave it out. If others than you and your own AI will answer, say so: then it is more thorough.
 
-Certifying is yours: Claude never receives that command. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
+Certifying is yours: Claude hears of it only once you said yes. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
 you can. The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#use-it-with-claude-code) says more.
 
 ## A closed project

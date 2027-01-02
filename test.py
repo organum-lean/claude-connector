@@ -76,13 +76,11 @@ end Organum.Ponds""",
         encoding="utf-8",
         newline="\n",
     )
-    said, turns = typed(
-        HERE, "/organum:certify LivelyPond", "/organum:certify LivelyPond yes", cwd=P
-    )
-    expect(
-        "the person reads the Lean and certifies it", said, "def LivelyPond", "certified by tester"
-    )
-    expect("Claude took no part", str(turns), "0")
+    said, turns = typed(HERE, "/organum:certify", "/organum:certify yes", cwd=P)
+    expect("the person reads the Lean", said, "def LivelyPond", "certify yes")
+    kept = P / "challenges" / "LivelyPond.json"
+    expect("and certifies it", kept.read_text(encoding="utf-8") if kept.exists() else "", "tester")
+    expect("Claude hears of it only after the yes", str(turns), "1")
 
     newer = Path(d) / "newer"
     shutil.copytree(HERE, newer, ignore=shutil.ignore_patterns(".git"))
