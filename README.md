@@ -28,7 +28,8 @@ Say what you want in plain words, certify the Lean that asks for it, and have ev
 You can also just talk. If you ask for something new without a command, Claude is told to write the challenge first. When Claude finishes and the project changed, `organum check` runs by itself, and Claude is sent back to whatever fails.
 
 Before you see a challenge, a second Claude that had no part in writing it tries to break it. Only three things are repaired first: it accepts something wrong, it refuses something
-right, or it can't be carried out. After two rounds at most you decide, with what is still open in front of you. This uses up part of your Claude limit; say "without the attack" to leave it out.
+right, or it can't be carried out. Normally that is one light check, since you or your own AI will answer, and what has to be trusted is
+written into the challenge. If others will answer, say so, or ask for the full attack: it takes at most two rounds. Then you decide, with what is still open in front of you. This uses up part of your Claude limit; say "without the attack" to leave it out.
 It finds faults, and can't show that there are none.
 
 Certifying is yours: Claude never receives that command. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
