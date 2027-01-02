@@ -88,7 +88,7 @@ end Organum.Ponds""",
     shutil.copytree(HERE, newer, ignore=shutil.ignore_patterns(".git"))
     hooks = newer / "hooks" / "hooks.json"
     hooks.write_text(
-        hooks.read_text(encoding="utf-8").replace('"--connector", "1"', '"--connector", "999"'),
+        hooks.read_text(encoding="utf-8").replace('"--connector", "4"', '"--connector", "999"'),
         encoding="utf-8",
     )
     said, _ = typed(newer, "/organum:certify LivelyPond", cwd=P)

@@ -2,18 +2,18 @@
   "hooks": {
     "UserPromptExpansion": [
       { "matcher": "organum:certify|organum:record", "hooks": [
-        { "type": "command", "command": "organum-claude", "args": ["--connector", "1"], "timeout": 1800, "onFailure": "block", "statusMessage": "Reading the project" } ] }
+        { "type": "command", "command": "organum-claude", "args": ["--connector", "4"], "timeout": 1800, "onFailure": "block", "statusMessage": "Reading the project" } ] }
     ],
     "PreToolUse": [
       { "matcher": "Bash|PowerShell|Edit|Write", "hooks": [
-        { "type": "command", "command": "organum-claude", "args": ["--connector", "1"], "timeout": 20 } ] }
+        { "type": "command", "command": "organum-claude", "args": ["--connector", "4"], "timeout": 20 } ] }
     ],
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "organum-claude", "args": ["--connector", "1"], "timeout": 60 } ] }
+      { "hooks": [ { "type": "command", "command": "organum-claude", "args": ["--connector", "4"], "timeout": 60 } ] }
     ],
     "Stop": [
       { "hooks": [
-        { "type": "command", "command": "organum-claude", "args": ["--connector", "1"], "timeout": 1800, "statusMessage": "organum check" } ] }
+        { "type": "command", "command": "organum-claude", "args": ["--connector", "4"], "timeout": 1800, "statusMessage": "organum check" } ] }
     ]
   }
 }

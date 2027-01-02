@@ -25,7 +25,7 @@ const pane = {
 
 type On = Parameters<Extract<Parameters<typeof test>[1], (...args: never[]) => unknown>>[1]
 
-/** A stand-in for the engine and for view.py, in a project at /p or outside one. */
+/** A stand-in for the engine and for `organum`, in a project at /p or outside one. */
 function world(on: On, now: { inside?: boolean; closed?: boolean; stale?: boolean; exitCode?: number } = {}) {
   const world = { inside: true, closed: false, stale: false, exitCode: 0, changed: 1, ...now }
   const ran: { argv: string[]; cwd?: string; stdin?: string }[] = []
@@ -68,7 +68,7 @@ for (const surface of ['terminal', 'desktop', 'vscode'] as const) {
     expect(await ui.find({ type: 'Button' })).toBeUndefined()
     expect(ran.length).toBe(1)
     expect(ran[0]?.stdin).toBe(MESSAGE)
-    expect(ran[0]?.argv.slice(-2)).toEqual(['/p', 'panel'])
+    expect(ran[0]?.argv).toEqual(['organum', 'show', '--pane', '--in', '/p'])
 
     await ui.press({ key: 'answer', link: { href: TO } })
     const open = await $.ui.mount({ ...pane, surface })
