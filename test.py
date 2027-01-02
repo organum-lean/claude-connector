@@ -77,12 +77,12 @@ end Organum.Ponds""",
         newline="\n",
     )
     said, turns = typed(
-        HERE, "/organum:certify LivelyPond", "/organum:certify LivelyPond yes", cwd=P
+        HERE, "/organum:certify", "/organum:certify yes", cwd=P
     )
     expect(
         "the person reads the Lean and certifies it", said, "def LivelyPond", "certified by tester"
     )
-    expect("Claude took no part", str(turns), "0")
+    expect("Claude hears of it only after the yes", str(turns), "1")
 
     newer = Path(d) / "newer"
     shutil.copytree(HERE, newer, ignore=shutil.ignore_patterns(".git"))
