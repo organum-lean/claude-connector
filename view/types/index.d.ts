@@ -1,11 +1,12 @@
-/** A record as view.py reads it from the project: what `organum` says of it, and where it came from. */
+/** A record as `organum` describes it: what it says of it, and where it came from. */
 export type Rec = {
   title: string
   about?: string
   bad?: boolean
   marked?: { by: string; when: string; reason: string; replacement: string } | null
   falls?: string[]
-  sources?: { words: string; url?: string; file?: string }[]
+  /** `null` if this project doesn't describe the record, such as somebody else's. */
+  sources?: { words: string; url?: string; file?: string }[] | null
   compared?: [text: string, doubt: boolean][]
   unseen?: boolean
   unknown?: string[]
@@ -26,7 +27,7 @@ export type View = {
   lean: string[]
 }
 
-/** What `view.py PROJECT panel` prints. Without `text`, there is nothing to draw yet. */
+/** What `organum show --pane` prints. Without `text`, there is nothing to draw yet. */
 export type Said = { stale: boolean; text?: string; links?: Record<string, View> }
 
 /** What is known of one message, and how the project's files stood then. */

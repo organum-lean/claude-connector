@@ -34,7 +34,6 @@ jobs:
           lake-package-directory: lean      # only to install the Lean version named there
       - run: npm install -g @anthropic-ai/claude-code
       - run: pip install '../organum-tool[closed]'
-      - run: python view/test.py
       - run: claude plugin test view
       - run: python test.py
       - run: python closed/test.py

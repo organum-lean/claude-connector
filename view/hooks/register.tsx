@@ -1,5 +1,5 @@
-// The mod decides nothing. Which sentence holds, and in which words, is what `organum` says; what it assumes and rests on is what view.py
-// reads for the page too. This only draws it. Nothing drawn here reaches Claude, and the mod gives Claude no tool, command or text.
+// The mod decides nothing. Which sentence holds, in which words, and what it assumes and rests on, is what `organum show --pane` says.
+// This only draws it. Nothing drawn here reaches Claude, and the mod gives Claude no tool, command or text.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Elements } from 'claude-code'
 
@@ -53,12 +53,11 @@ let watching = false
 let checkedAt = ''
 
 async function said($: EngineInterface, at: string, message: string, check: boolean): Promise<Said | undefined> {
-  const root = $.plugin.root
   try {
     // The working directory is the plugin's own, so that no file in the project configures what runs.
     const ran = await $.process.run(
-      ['uv', 'run', '--no-project', '--python', '3.13', 'python', `${root}/view.py`, at, 'panel', ...(check ? [] : ['--no-check'])],
-      { cwd: root, stdin: message, timeoutMs: 600_000 },
+      ['organum', 'show', '--pane', '--in', at, ...(check ? [] : ['--no-check'])],
+      { cwd: $.plugin.root, stdin: message, timeoutMs: 600_000 },
     )
     return ran.exitCode === 0 ? (JSON.parse(ran.stdout) as Said) : undefined
   } catch {
