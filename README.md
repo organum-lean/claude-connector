@@ -27,6 +27,10 @@ Say what you want in plain words, certify the Lean that asks for it, and have ev
 
 You can also just talk. If you ask for something new without a command, Claude is told to write the challenge first. When Claude finishes and the project changed, `organum check` runs by itself, and Claude is sent back to whatever fails.
 
+Before you see a challenge, a second Claude that had no part in writing it tries to break it. Only three things are repaired first: it accepts something wrong, it refuses something
+right, or it can't be carried out. After two rounds at most you decide, with what is still open in front of you. This uses up part of your Claude limit; say "without the attack" to leave it out.
+It finds faults, and can't show that there are none.
+
 Certifying is yours: Claude never receives that command. This stops mistakes and habits. It is no lock, since a program that runs under your account can do what
 you can. The [guide](https://github.com/organum-lean/organum-tool/blob/main/GUIDE.md#use-it-with-claude-code) says more.
 
@@ -67,7 +71,7 @@ If your tool doesn't know that number, Claude Code tells you which of the two to
 
 ## For whoever changes this
 
-`skills/` holds what Claude is told, `hooks/hooks.json` what Claude Code sends to the tool. The answers come from
+`skills/` holds what Claude is told, `agents/` what the second Claude is told, `hooks/hooks.json` what Claude Code sends to the tool. The answers come from
 [claude_code.py](https://github.com/organum-lean/organum-tool/blob/main/organum/claude_code.py) in the tool. If you change what is sent there, raise the number in both.
 `claude plugin test view` tests the mod, with a stand-in for the engine and for `organum`. `python test.py` tries the real thing: it needs the tool and `claude` installed, but no account. `view/` draws the page, only from what `organum` says, and `python view/test.py` needs
 neither of the two.

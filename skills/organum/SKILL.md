@@ -21,7 +21,7 @@ You do the reasoning. Organum is the memory and the check: it keeps records (dat
 `organum check` checks everything. It runs by itself when you finish and the project changed. If data was wrong, correct the file, run `organum record`, and the check says which claims fell. `organum new NAME --called "THEIR NAME"` starts a project. The project's plug-ins may add commands and kinds of file.
 
 **The person's move**
-They ask in plain words. You write that as a *challenge*, a Lean definition that gives a `Prop` with the words above it (the skill `ask`). They certify it by typing `/organum:certify NAME`.
+They ask in plain words. You write that as a *challenge*, a Lean definition that gives a `Prop` with the words above it (the skill `ask`). Before they see it, an agent that didn't write it tries to break it (`organum:attack`). They certify it by typing `/organum:certify NAME`.
 
 They needn't type `/organum:ask`. **When they want something made, found out, measured or changed that no certified challenge asks for, use that skill first and start the work after they certified.** Just answer small talk and questions about what is here, and do without a new one what belongs to a certified challenge, what repairs something the check found, or what only tidies up. If they say that they don't want a challenge for something, do it without one and say that nobody certified what it should do.
 
